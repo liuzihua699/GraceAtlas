@@ -1,0 +1,113 @@
+Albinauric|白金之子|71251
+Albinauric (Variant)|白金之子（变种）|71251
+Albinauric Archer|白金射手|76551
+Ancestral Follower|祖灵之民|71222
+Ancestral Follower Shaman|祖灵祭司|71224
+Avionette|人偶鸟|71403
+Azula Beastman|法姆·亚兹拉的兽人|71305
+Banished Knight|失乡骑士|71005
+Battlemage|战场魔法师|76303
+Black Knight|黑骑士|72102
+Blackflame Monk|黑焰习武修士|71601
+Bloodfiend|血怪|76803
+Castle Exile|流刑士兵|71006
+Catacomb Skeleton|地下墓地骷髅|73004
+Clayman|泥人|71270
+Cleanrot Knight|尊腐骑士|76412
+Commoner|平民|71007
+Crystalian|结晶人|71501
+Cuckoo Knight|杜鹃骑士|76207
+Curseblade|咒剑士|72002
+Demi-Human|亚人|73115
+Demi-Human Beastman|亚人兽人|73115
+Demi-Human Chief|亚人首领|73115
+Demi-Human Shaman|亚人法师|73115
+Demi-Human Swordmaster Onze|亚人剑圣翁吉|74100
+Depraved Perfumer|堕落调香师|76220
+Dominula Celebrant|多明努拉的庆典舞娘|76308
+Elder Albinauric|白金之子长老|76220
+Erdtree Avatar|黄金树的化身|71501
+Erdtree Burial Watchdog|归树看门犬|73018
+Fallen Hawk Soldier|鹰团士兵|71271
+Fallen Tree Sentinel|坠落的大树守卫
+Fire Knight|火焰骑士|72111
+Fire Monk|火焰习武修士|76503
+Fire Prelate|火焰主教|76355
+Giant Beast Skeleton|巨大兽骸
+Giant Rat|大老鼠|73501
+Giant Skeleton|巨大骷髅
+Giant Wormface|巨大蚯蚓脸|71233
+Glintstone Digger|辉石矿工|73202
+Glintstone Sorcerer|辉石魔法师|71403
+Godrick Foot Soldier|葛瑞克杂兵|76111
+Godrick Knight|葛瑞克骑士|76111
+Godrick Soldier|葛瑞克士兵|76111
+Golem Smith|锻造魔像
+Grave Warden Duelist|守墓斗士|71104
+Guardian|黄金树守卫|76310
+Guardian Golem|守护魔像|73410
+Guilty|罪人
+Haligtree Foot Soldier|圣树杂兵|71501
+Haligtree Knight|圣树骑士|71501
+Haligtree Soldier|圣树士兵|71501
+Highwayman|强盗|73100
+Horned Warrior|角战士|72002
+Imp|小恶魔|73004
+Imp, Lion Head|狮子头小恶魔|73004
+Kaiden Sellsword|凯丹佣兵|76108
+Kindred of Rot|腐败眷属|73208
+Lamprey|七鳃鳗
+Large Castle Exile|大型流刑士兵|71006
+Large Demi-Human|大型亚人|73115
+Large Lamprey|大型七鳃鳗
+Large Stray|大型野狗|76405
+Large Wormface|大型蚯蚓脸
+Leyndell Foot Soldier|罗德尔杂兵|71104
+Leyndell Knight|罗德尔骑士|71104
+Leyndell Soldier|罗德尔士兵|71104
+Living Magma|熔岩生物|71603
+Mad Pumpkin Head|发狂南瓜头士兵|76117
+Man-Serpent|蛇人|71603
+Marionette|人偶|71403
+Marionette Soldier|人偶士兵|71403
+Mausoleum Foot Soldier|灵庙杂兵|76226
+Mausoleum Knight|灵庙骑士|71234
+Mausoleum Soldier|灵庙士兵|76226
+Messmer Foot Soldier|梅瑟莫杂兵|76821
+Messmer Soldier|梅瑟莫士兵|76821
+Misbegotten|混种|76160
+Monstrous Rotten Crow|巨大腐败乌鸦|71251
+Nomad Trader|流浪商人
+Nox Swordstress|诺克斯剑士|71215
+Omen|恶兆之子|73501
+Oracle Envoy|神谕众使者|71507
+Page|随从|71103
+Perfumer|调香师|71104
+Putrid Corpse|腐败尸体|76154
+Radahn Foot Soldier|拉塔恩杂兵|76405
+Radahn Soldier|拉塔恩士兵|76405
+Ram|羊|76101
+Rat|老鼠|73501
+Raya Lucaria Foot Soldier|雷亚卢卡利亚杂兵|76207
+Raya Lucaria Soldier|雷亚卢卡利亚士兵|76207
+Redmane Knight|红狮子骑士|76405
+Royal Revenant|王室幽魂|71501
+Runebear|卢恩熊|76104
+Scaly Misbegotten|鳞片混种|76151
+Scarlet Putrid Corpse|猩红腐败尸体|76413
+Shadow Militia|幽影小兵
+Silver Tear|银色泪滴|71226
+Silver Tear Orb|银色泪滴球|71215
+Skeleton (Curved Sword)|持曲剑的骷髅|76119
+Skeleton (Scimitar)|持弯刀的骷髅|76119
+Small Land Octopus|小陆生章鱼|76113
+Spider Scorpion|蝎蜘蛛|72001
+Stonedigger|挖石矿工|73207
+Stray|野狗|76101
+Troll Knight|山妖骑士|76214
+Undead Mariner|死诞者|76119
+Vulgar Militia|庸兵|76456
+Wandering Noble|徘徊权贵|76111
+Warhawk|战鹰|71005
+Watcher Stones|守望石像
+Winged Misbegotten|带翼混种|76160

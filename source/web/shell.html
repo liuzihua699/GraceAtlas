@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- GraceAtlas-v2 · local only · no save writes -->
+<html lang="zh-Hans" dir="ltr" data-theme="dawn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: 'self' data: blob:; style-src 'unsafe-inline' file:; script-src 'unsafe-inline'; connect-src 'none'; worker-src blob:; font-src 'none'; media-src 'none'; child-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,__APP_ICON__">
+<title>赐福行旅 · 艾尔登法环中文地图</title>
+<script>try{if(window.atlasNightStart||localStorage.getItem('grace-atlas.v2.theme')==='"night"')document.documentElement.dataset.theme='night'}catch{}</script>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header class="header">
+ <button class="brand" data-action="home" title="回到行旅地图"><svg viewBox="0 0 58 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35">
+  <path d="M29 1C29 19 21 22 21 32Q21 39 29 45Q26 41 27 35C28 30 33 26 34 16Q35 10 29 1Z" fill="currentColor"/>
+  <path d="M18 14Q7 20 7 31Q7 47 25 53M40 14Q51 20 51 31Q51 47 33 53M18 20Q12 25 12 32Q12 45 29 49Q46 45 46 32Q46 25 40 20"/>
+  <path d="M11 40Q29 58 47 40M29 52V59M0 31H8M50 31H58M34 25Q40 37 30 44" />
+  <path d="M17 10L19 14L17 18L15 14Z M41 10L43 14L41 18L39 14Z M29 48L31 53L29 58L27 53Z" fill="currentColor"/>
+ </svg><span><strong>赐福行旅</strong><small>ELDEN RING　/　ATLAS</small></span></button>
+ <nav id="tabs" aria-label="攻略分类"></nav>
+ <div class="utilities">
+  <button id="connection" class="connect" data-action="connect" title="存档与角色"></button>
+  <button data-action="save" id="sourceButton" class="source"></button>
+  <button id="themeBtn" type="button" class="theme-toggle standalone" data-action="theme" aria-label="切换至深色主题" title="切换至深色主题"></button>
+  <button data-action="help" title="说明与快捷键" aria-label="说明与快捷键" class="iconbutton" id="aboutBtn"></button>
+  <button data-action="return" class="primary gameonly" id="returnBtn">返回游戏 <kbd>F6</kbd></button>
+ </div>
+</header>
+<main class="workspace">
+ <aside class="rail" id="rail">
+  <div class="searchbar" role="search"><span id="magnifier"></span>
+   <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="搜索地点、物品、人物或拼音" aria-label="搜索地点、物品、人物或拼音">
+   <kbd id="searchKbd">/</kbd><button id="closeSearch" data-action="reset-search" hidden aria-label="清空搜索">×</button>
+  </div>
+  <div id="railBody" class="scroll"></div>
+  <footer id="railFooter"></footer>
+ </aside>
+ <section class="field" aria-label="可交互地图">
+   <canvas id="atlas" role="application" tabindex="0" aria-label="交界地地图。方向键平移，加减号缩放。点左侧列表也可到达同一目标。"></canvas>
+   <div class="bar">
+    <div class="layers panel" id="layers"></div>
+    <button class="filterBtn panel" data-action="filters" id="filtersBtn"></button>
+   </div>
+   <button id="overviewBox" class="panel" data-action="regional" aria-label="近景在大地图的位置，点按返回区域比例" title="返回区域比例" hidden>
+     <canvas id="overview" width="170" height="121" aria-hidden="true"></canvas><span>返回区域图</span>
+   </button>
+   <div class="compass" aria-hidden="true">
+    <svg viewBox="0 0 80 88" stroke="currentColor" fill="none"><text x="40" y="11" stroke="none" fill="currentColor" font-size="13" text-anchor="middle" font-family="Georgia,serif">N</text>
+     <circle cx="40" cy="49" r="27" stroke-width=".65"/><circle cx="40" cy="49" r="23" stroke-width=".8" stroke-dasharray="1 5"/>
+     <path d="M4 49L36 46L40 16L44 46L76 49L44 52L40 82L36 52Z" fill="#172123"/><path d="M40 49L40 16L36 46L4 49ZM40 49L76 49L44 52L40 82Z" fill="currentColor"/>
+     <circle cx="40" cy="49" r="3" fill="#14201f"/></svg>
+   </div>
+   <div class="map-tools" id="tools"></div>
+   <div class="keyline" id="keyline"></div>
+   <div class="location panel" id="location"></div>
+   <div class="guidebar panel" id="guidebar" hidden></div>
+   <div id="hover" class="hover panel" hidden></div>
+   <section id="detail" class="detail panel scroll" aria-label="目标详情" hidden></section>
+   <section id="filters" class="filter-panel panel scroll" aria-label="筛选地图" hidden></section>
+   <section id="group" class="group-panel panel scroll" aria-label="重叠目标" hidden></section>
+   <button class="mobile-toggle" data-action="rail" id="railBtn">查看地图</button>
+ </section>
+</main>
+<input hidden type="file" id="file" accept=".sl2,.co2,.bak">
+<input hidden type="file" id="import" accept=".json">
+<div id="dragHint" hidden>放下 PC 存档以读取进度</div>
+<div class="scrim" id="scrim" hidden><section id="dialog" role="dialog" aria-modal="true" tabindex="-1" aria-label="赐福行旅" class="dialog scroll"></section></div>
+<div id="padChoice" class="scrim" hidden><section id="pickList" role="listbox" class="dialog scroll"></section></div>
+<div id="padBar" hidden aria-label="手柄操作"></div>
+<div id="padTarget" hidden></div>
+<div id="padHold" class="panel" hidden></div>
+<div id="toast" class="toast panel" role="status" aria-live="polite" hidden></div>
+<noscript>请用启用了 JavaScript 的本机浏览器打开。</noscript>
+<script type="application/json" id="atlasBook">__BOOK__</script>
+<script type="application/json" id="atlasVideo">__VIDEO__</script>
+<script type="application/json" id="atlasRelief">__RELIEF__</script>
+<script type="application/json" id="texturePyramid">__TILES__</script>
+<script type="application/json" id="atlasEntrances">__ENTRANCES__</script>
+<script type="application/json" id="atlasGear">__GEAR__</script>
+<script type="application/json" id="atlasPaths">__PATHS__</script>
+<script type="application/json" id="atlasSamples">__SAMPLES__</script>
+<script type="application/json" id="atlasItems">__COLLECTION__</script>
+<script>/*CODE*/</script>
+</body>
+</html>

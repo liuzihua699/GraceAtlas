@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>GraceAtlas</AssemblyName>
+    <RootNamespace>GraceAtlas</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Company>GraceAtlas</Company>
+    <Product>赐福行旅</Product>
+    <Description>赐福行旅 · 中文地图与离线 3D 导航</Description>
+    <Version>2.0.0</Version>
+    <ApplicationIcon>..\..\data\guide.ico</ApplicationIcon>
+    <Platforms>AnyCPU</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugType>embedded</DebugType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="shared-frames.json" LogicalName="GraceAtlas.shared-frames.json" />
+    <EmbeddedResource Include="verified-actions.json" LogicalName="GraceAtlas.verified-actions.json" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,71 @@
+body.using-pad{--padh:51px}
+body.pad-hints .workspace{height:calc(100dvh - var(--head) - var(--padh))}
+body.pad-hints .scrim{bottom:var(--padh);padding:12px}
+body.pad-hints .dialog{max-height:min(900px,calc(100dvh - var(--padh) - 24px))}
+body.pad-hints #toast{bottom:calc(var(--padh) + 30px)}
+body.using-pad :is(a,button,select,summary,input[type=range]):focus,body.using-pad label:has(input[type=checkbox]:focus){
+ outline:2px solid #ffe4a5;outline-offset:2px;box-shadow:0 0 0 5px #11241f,0 0 0 6px #dfbd8177,0 0 20px #dfbd8140;
+ position:relative;z-index:2;border-radius:5px
+}
+body.using-pad input[type=checkbox]:focus,body.using-pad canvas:focus{outline:none}
+body.using-pad :is(button,a):focus:not(.primary),body.using-pad label:has(input[type=checkbox]:focus){background:#414536;color:#fff4d9}
+body.using-pad a:focus{display:inline-flex}
+body.using-pad .scroll{scroll-behavior:auto}
+body.using-pad #returnBtn kbd{display:none}
+#padBar{position:fixed;inset:auto 0 0;z-index:22;display:flex;align-items:center;justify-content:center;height:var(--padh);gap:clamp(10px,1.85vw,38px);background:#0d1817;border-top:1px solid #887653;box-shadow:0 -3px 18px #040b0c33;pointer-events:none}
+.binding{display:inline-flex;align-items:center;gap:5px;font-size:clamp(13px,1vw,17px);font-weight:500;color:#f2ecdc;white-space:nowrap}
+.padkey{display:inline-flex;align-items:center;justify-content:center;color:#fff2cb;font:bold 13px/1.1 "Segoe UI","Microsoft YaHei UI",sans-serif;padding:3px 6px;min-width:23px;height:23px;border-radius:5px;border:1px solid #ab9f81;background:#283633;box-shadow:0 2px #040c0a;margin:0}
+.padkey:is(.k-a,.k-b,.k-y,.k-x){border-radius:50%;padding:0;font-size:15px;line-height:20px;border:1.5px solid currentColor;background:#151e20}
+.k-a{color:#a5e4aa}.k-b{color:#f59985}.k-x{color:#8bc9ff}.k-y{color:#ffda7b}
+.ps-pad .k-a{color:#a8cdff}.ps-pad .k-b{color:#ffb6a4}.ps-pad .k-x{color:#ffb6e9}.ps-pad .k-y{color:#a0efd4}
+.ps-pad .padkey:is(.k-a,.k-b,.k-y,.k-x){font-size:17px}
+.plus{font-size:11px;color:#8c9b90}
+#padChoice{z-index:15;background:#020e0d96}
+#pickList{max-height:min(590px,72vh);width:min(435px,94vw)}
+#padGuide .tableline>span:first-child{display:flex;gap:5px;min-width:88px}
+#padGuide .tableline{justify-content:flex-start}
+.pad-setting{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.pad-setting select{min-width:210px}
+.pad-toggle{padding-block:4px}
+.quickgrid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.quickgrid .soft{min-height:60px;justify-content:flex-start;padding:10px 13px;gap:9px;font-size:15px}
+.quickgrid .ico{color:var(--gold)}
+#padTarget,#padHold{position:fixed;display:flex;align-items:center;gap:10px;transform:translate(-50%,-50%);border:1px solid #c7ab6e;border-radius:7px;box-shadow:0 6px 25px #050d0b99;color:#ffe2a0;background:#11201ffa;padding:9px 14px;pointer-events:none}
+#padTarget{z-index:4}
+#padHold{z-index:25;left:50%;top:76%;min-width:270px;max-width:min(90vw,530px);padding:16px 20px}
+#padHold .progress{height:6px;margin-top:7px}
+#padHold .progress i{background:var(--gold)}
+#padGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:13px 0 15px}
+#padGrid button{font:600 16px "Segoe UI",sans-serif;min-height:39px}
+.pad-input{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid #b5a97a88;background:#0b1715;border-radius:6px;color:#f2d49a;letter-spacing:.05em}
+@media(min-width:1750px){
+ body.using-pad{--padh:60px}
+ #padBar .padkey{font-size:16px;min-width:29px;height:29px}
+ body.using-pad .dialog{font-size:16px}body.using-pad .dialog :is(p,li){font-size:15px}
+}
+@media(max-height:835px) and (min-width:800px){
+ #padGrid{gap:8px;margin:10px 0 12px}
+ #padGrid button{height:37px;min-height:37px;padding:1px 6px}
+ #padResults .linkrow{padding-block:6px}
+ #dialog:has(#padGrid){padding-block:13px}
+ #dialog:has(#padGrid) .popup-head{padding-bottom:9px;margin-bottom:11px}
+}
+@media(max-height:740px) and (min-width:800px){
+ #padGrid button{height:34px;min-height:34px}
+ #padResults .linkrow{padding-block:4px;min-height:46px}
+ #dialog:has(#padGrid) .pad-input{padding-block:6px}
+}
+@media(max-width:1110px){
+ #padBar{gap:13px}.binding{gap:4px;font-size:12px}
+ #padBar .padkey{min-width:21px;padding:2px 4px;font-size:12px;height:21px}
+ .ps-pad #padBar .padkey:is(.k-a,.k-b,.k-y,.k-x){font-size:15px}
+}
+@media(max-width:910px){
+ body.using-pad{--padh:68px}
+ #padBar{flex-wrap:wrap;align-content:center;padding-inline:12px;gap:7px 14px}
+}
+@media(max-width:600px){
+ body.using-pad{--padh:88px}.pad-setting select{min-width:0;width:62%}
+ .quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.quickgrid .soft{font-size:13px;padding:7px 9px;gap:5px}
+ #padGrid{gap:8px}#padGrid button{padding:2px 6px}
+}

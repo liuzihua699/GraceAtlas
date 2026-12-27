@@ -1,0 +1,340 @@
+// 对应缺少本地简体名的收集条目。英文名保留在检索词中，部分名称为简明译名。
+Gaol Lower Level Key|监牢下层钥匙
+Gaol Upper Level Key|监牢上层钥匙
+Heart of Bayle|贝勒的心脏
+Hefty Cracked Pot|大龟裂壶
+Messmer's Kindling|梅瑟莫的火种
+Prayer Room Key|祈祷厅钥匙
+Secret Rite Scroll|秘密仪式卷轴
+Spectral Steed Regalia: Carian Silver|灵马装饰·卡利亚白银
+Spectral Steed Regalia: Funereal Night|灵马装饰·送葬黑夜
+Spectral Steed Regalia: Tree Sentinel|灵马装饰·大树守卫
+Storeroom Key|仓库钥匙
+Well Depths Key|井底钥匙
+Map: Abyss|地图碎片·谷底
+Map: Gravesite Plain|地图碎片·墓地平原
+Map: Rauh Ruins|地图碎片·劳弗古遗迹
+Map: Scadu Altus|地图碎片·幽影亚坛
+Map: Southern Shore|地图碎片·南方海岸
+Abductor Virgin (Swinging Sickle) / Abductor Virgin (Wheel)|掳人少女人偶双人组
+Ancient Dragon Senessax|古龙瑟涅桑克斯
+Ancient Dragon-Man|古龙人
+Bayle the Dread|狂龙贝勒
+Beastman of Farum Azula (Cleaver) / Beastman of Farum Azula (Throwing Knife)|法姆·亚兹拉的兽人双人组
+Black Knight Edredd|黑骑士艾瑞德
+Black Knight Garrew|黑骑士迦鲁
+Chief Bloodfiend|血怪之首
+Cleanrot Knight (Spear) / Cleanrot Knight (Sickle)|尊腐骑士双人组
+Commander Gaius|老将盖乌斯
+Count Ymir, Mother of Fingers|指头之母尤弥尔
+Crucible Knight Ordovis / Crucible Knight|熔炉骑士奥陶琵斯与同伴
+Crystalian (Spear) / Crystalian (Ringblade)|结晶人双人组·矛与圆刃刀
+Crystalian (Spear) / Crystalian (Staff)|结晶人双人组·矛与杖
+Curseblade Labirith|咒剑士拉比利士
+Dancer of Ranah|拉纳舞娘
+Death Knight|死骑士
+Demi-Human Queen Marigga|亚人女王玛丽戈
+Demi-Human Swordmaster Onze|亚人剑圣翁吉
+Divine Beast Dancing Lion|神兽舞狮
+Fia's Champions|菲雅的英雄
+Ghostflame Dragon|灵火龙
+God-Devouring Serpent / Rykard, Lord of Blasphemy|噬神大蛇与亵渎君王拉卡德
+Golden Hippopotamus|黄金河马
+Jagged Peak Drake|尖刺山的飞龙
+Jori, Elder Inquisitor|拷问老者约里
+Knight of the Solitary Gaol|孤牢骑士
+Lamenter|喟叹者
+Mad Pumpkin Head (Hammer) / Mad Pumpkin Head (Flail)|发狂南瓜头士兵双人组
+Messmer the Impaler|穿刺者梅瑟莫
+Metyr, Mother of Fingers|指头之母梅蒂尔
+Midra, Lord of Frenzied Flame|癫火之王米德拉
+Miranda the Blighted Bloom / Omenkiller|病花米兰达与恶兆猎人
+Misbegotten Warrior / Crucible Knight|混种战士与熔炉骑士
+Needle Knight Leda|金针骑士蕾妲
+Night's Cavalry (Glaive) / Night's Cavalry (Flail)|黑夜骑兵双人组
+Nox Swordstress / Nox Monk|诺克斯剑士与修士
+Perfumer Tricia / Misbegotten Warrior|调香师托莉夏与混种战士
+Promised Consort Radahn|约定之王拉塔恩
+Putrescent Knight|融泥骑士
+Putrid Crystalian (Ringblade) / Putrid Crystalian (Spear) / Putrid Crystalian (Staff)|腐败结晶人三人组
+Radagon of the Golden Order / Elden Beast|黄金律法拉达冈与艾尔登之兽
+Rakshasa|罗刹
+Ralva the Great Red Bear|大红熊拉鲁瓦
+Red Bear|红熊
+Rellana, Twin Moon Knight|双月骑士蕾菈娜
+Romina, Saint of the Bud|花蕾圣女萝蜜娜
+Rugalea the Great Red Bear|大红熊鲁格利亚
+Scadutree Avatar|幽影树的化身
+Spiritcaller Snail / Godskin Apostle / Godskin Noble|唤灵蜗牛与神皮双人组
+Tibia Mariner / 1 Deathroot|唤声船与死根
+Valiant Gargoyle / Valiant Gargoyle (Twinblade)|英雄石像鬼双人组
+Greasemonger's Bell Bearing|树脂贩子的铃珠
+Herbalist's Bell Bearing|药草贩子的铃珠
+Moldmonger's Bell Bearing|霉菌贩子的铃珠
+Mushroom-Seller's Bell Bearing [1]|蘑菇贩子的铃珠【１】
+Mushroom-Seller's Bell Bearing [2]|蘑菇贩子的铃珠【２】
+Spellmachinist's Bell Bearing|魔法技师的铃珠
+String-Seller's Bell Bearing|绳索贩子的铃珠
+Ymir's Bell Bearing|尤弥尔的铃珠
+Aspects of the Crucible: Bloom|熔炉百相之花
+Aspects of the Crucible: Thorns|熔炉百相之针
+Divine Beast Tornado|神兽龙卷风
+Divine Bird Feathers|神鸟羽毛
+Electrocharge|带电
+Fire Serpent|火焰蛇
+Giant Golden Arc|黄金大弯弧
+Golden Arcs|黄金弯弧
+Heal from Afar|远方之恢复
+Knight's Lightning Spear|骑士雷电枪
+Multilayered Ring of Light|相迭光环
+Pest-Thread Spears|虫丝枪
+Rain of Fire|火焰雨
+Roar of Rugalea|鲁格利亚的咆哮
+Spira|旋流
+Wrath from Afar|远方之怒
+Bigmouth Imp Ashes|大嘴小恶魔的骨灰
+Black Knight Captain Huw|黑骑士副团长修
+Black Knight Commander Andreas|黑骑士团长安卓斯
+Bloodfiend Hexer's Ashes|血怪咒术师的骨灰
+Curseblade Meera|咒剑士米拉
+Demi-Human Swordsman Yosh|亚人剑士约西
+Divine Bird Warrior Ornis|神鸟战士奥尼斯
+Fingercreeper Ashes|指虫的骨灰
+Fire Knight Hilde|火焰骑士希德
+Gravebird Ashes|守墓鸟的骨灰
+Horned Warrior Ashes|角战士的骨灰
+Inquisitor Ashes|拷问官的骨灰
+Man-Fly Ashes|人形苍蝇的骨灰
+Messmer Soldier Ashes|梅瑟莫士兵的骨灰
+Spider Scorpion Ashes|蜘蛛蝎的骨灰
+Taylew the Golem Smith|锻造魔像泰乌尔
+Cherishing Fingers|守护指头
+Glintblade Trio|魔法三辉剑
+Gravitational Missile|引力球
+Impenetrable Thorns|拒绝的刺
+Mantle of Thorns|棘刺上身
+Mass of Putrescence|融泥块
+Rings of Spectral Light|灵魂光环
+Aged One's Exultation|老翁的欢愉
+Ailment Talisman|疾病护符
+Arrow's Soaring Sting Talisman|远硬箭护符
+Blade of Mercy|介错刀
+Blessed Blue Dew Talisman|恩惠蓝露滴护符
+Boltdrake Talisman +3|雷龙徽护符＋３
+Cerulean Amber Medallion +3|蓝琥珀链坠＋３
+Cerulean Seed Talisman +1|蓝种子护符＋１
+Clarifying Horn Charm +2|理智角饰品＋２
+Crimson Amber Medallion +3|红琥珀链坠＋３
+Crimson Seed Talisman +1|红种子护符＋１
+Crusade Insignia|圣战徽章
+Dried Bouquet|干枯花束
+Fine Crucible Feather Talisman|熔炉薄翼护符
+Flamedrake Talisman +3|火龙徽护符＋３
+Golden Braid|金黄色编发
+Immunizing Horn Charm +2|免疫角饰品＋２
+Mottled Necklace +2|斑斓项链＋２
+Outer God Heirloom|外在神祇的传说
+Pearl Shield Talisman|珍珠盾护符
+Pearldrake Talisman +3|珍珠龙徽护符＋３
+Rellana's Cameo|蕾菈娜的浮雕坠饰
+Sharpshot Talisman|狙击弓护符
+Shattered Stone Talisman|裂石护符
+Smithing Talisman|锻造术护符
+Spelldrake Talisman +3|魔力龙徽护符＋３
+Stalwart Horn Charm +2|健壮角饰品＋２
+Talisman of All Crucibles|熔炉全护符
+Talisman of Lord's Bestowal|王受赐护符
+Talisman of the Dread|狂龙护符
+Two-Handed Sword Talisman|双手剑护符
+Two-Headed Turtle Talisman|双首龟护符
+Verdigris Discus|铜绿圆碟
+Viridian Amber Medallion +3|绿琥珀链坠＋３
+Ash of War: Aspects of the Crucible: Wings|战灰·熔炉百相之羽
+Ash of War: Blind Spot|战灰·死角一击
+Ash of War: Blinkbolt|战灰·瞬雷
+Ash of War: Carian Sovereignty|战灰·尊矣卡利亚
+Ash of War: Dryleaf Whirlwind|战灰·落叶旋风脚
+Ash of War: Flame Skewer|战灰·火焰穿刺
+Ash of War: Flame Spear|战灰·火焰枪
+Ash of War: Ghostflame Call|战灰·唤起灵火
+Ash of War: Overhead Stance|战灰·大上段
+Ash of War: Piercing Throw|战灰·贯穿投掷
+Ash of War: Raging Beast|战灰·野兽突袭
+Ash of War: Rolling Sparks|战灰·串联火花香
+Ash of War: Savage Claws|战灰·野兽爪击
+Ash of War: Savage Lion's Claw|战灰·勇猛狮子斩
+Ash of War: Scattershot Throw|战灰·多重投掷
+Ash of War: Shield Strike|战灰·盾牌攻击
+Ash of War: Shriek of Sorrow|战灰·悲恸惨叫
+Ash of War: The Poison Flower Blooms Twice|战灰·双刺毒花
+Ash of War: Wall of Sparks|战灰·四面火花香
+Ash of War: Wing Stance|战灰·单翼架式
+Ancient Meteoric Ore Greatsword|古铁陨石大剑
+Anvil Hammer|铁砧大锤
+Backhand Blade|反手剑
+Barbed Staff-Spear|倒刺杖矛
+Black Steel Greathammer|黑铁大锤
+Black Steel Twinblade|黑铁双头剑
+Bloodfiend's Arm|血怪手臂
+Bloodfiend's Sacred Spear|血怪圣矛
+Bone Bow|骸骨弓
+Bonny Butchering Knife|波尼肢解菜刀
+Carian Sorcery Sword|卡利亚魔法剑
+Chilling Perfume Bottle|寒气调香瓶
+Dancing Blade of Ranah|拉纳舞蹈剑
+Death Knight's Longhaft Axe|死骑士长柄斧
+Death Knight's Twin Axes|死骑士对斧
+Devonia's Hammer|泥盆亚的大槌
+Dragon-Hunter's Great Katana|猎龙大刀
+Dryleaf Seal|落叶圣印记
+Euporia|艾珀莉亚
+Fire Knight's Seal|火焰骑士圣印记
+Firespark Perfume Bottle|火花调香瓶
+Frenzyflame Perfume Bottle|癫火调香瓶
+Golden Order Flail|黄金律法连枷
+Great Katana|大刀
+Greatsword of Solitude|孤牢大剑
+Horned Warrior's Greatsword|角战士大曲剑
+Horned Warrior's Sword|角战士曲剑
+Idus Sword|伊德斯剑
+Lamenting Visage|喟叹头颅
+Leda's Sword|蕾妲的剑
+Leontiel's Greatsword|里翁提耶的大剑
+Lightning Perfume Bottle|雷电调香瓶
+Madding Hand|癫狂之手
+Main-gauche|左手匕首
+Maternal Staff|母亲杖
+Milady|仕女剑
+Moonrithyll's Knight Sword|穆利缇尔的骑士剑
+Nanaya's Torch|娜娜亚烛火
+Pata|帕塔剑
+Poisoned Hand|毒皮手套
+Rabbath's Cannon|拉巴斯大炮
+Rakshasa's Great Katana|罗刹大刀
+Red Bear's Claw|红熊爪
+Reed Great Katana|芦苇大刀
+Repeating Crossbow|连射弩
+Serpent Flail|蛇连枷
+Smithscript Axe|流纹斧
+Smithscript Cirque|流纹圆刃刀
+Smithscript Dagger|流纹短剑
+Smithscript Greathammer|流纹大槌
+Smithscript Spear|流纹矛
+Spiraltree Seal|螺旋树圣印记
+Spirit Glaive|灵魂剑刃戟
+Spirit Sword|灵魂剑
+Spread Crossbow|多击发弩
+Star-Lined Sword|连星剑
+Stone-Sheathed Sword|石鞘剑
+Swift Spear|迅矛
+Tooth Whip|畸齿软鞭
+Velvet Sword of St. Trina|托莉娜暗剑
+Armor of Night|黑夜铠甲
+Armor of Solitude|孤牢铠甲
+Broken Gold Mask|破碎金面具
+Circlet of Light|光芒头冠
+Crucible Hammer-Helm|熔炉槌形盔
+Dancer's Bracer|舞娘臂甲
+Dancer's Dress|舞娘连身裙
+Dancer's Hood|舞娘风帽
+Dancer's Trousers|舞娘长裤
+Death Knight Armor|死骑士铠甲
+Death Knight Gauntlets|死骑士臂甲
+Death Knight Greaves|死骑士腿甲
+Death Knight Helm|死骑士头盔
+Death Mask Helm|死亡面具头盔
+Divine Beast Head|神兽头部
+Dryleaf Arm Wraps|落叶派腕套
+Dryleaf Cuissardes|落叶派长靴
+Dryleaf Robe|落叶派长袍
+Fang Helm|狮牙头盔
+Gaius's Greaves|盖乌斯腿甲
+Gauntlets of Night|黑夜臂甲
+Gauntlets of Solitude|孤牢臂甲
+Gloried Attire|荣誉上衣
+Gold Tattoo (Arm)|黄金文身（手部）
+Gold Tattoo (Chest)|黄金文身（身体）
+Gold Tattoo (Leg)|黄金文身（腿部）
+Gravebird Anklets|守墓鸟脚环
+Gravebird Armor|守墓鸟铠甲
+Gravebird Bracelets|守墓鸟手环
+Gravebird Helm|守墓鸟头盔
+Gravebird's Blackquill Armor|守墓鸟黑羽铠甲
+Greatjar|大壶头罩
+Greaves of Night|黑夜腿甲
+Greaves of Solitude|孤牢腿甲
+Helm of Night|黑夜头盔
+Helm of Solitude|孤牢头盔
+High Priest Gloves|大祭司长手套
+High Priest Hat|大祭司帽子
+High Priest Robe|大祭司长袍
+High Priest Undergarments|大祭司衬裤
+Highland Attire|高地上衣
+Imp Head (Lion)|小恶魔头罩（狮子）
+Iron Rivet Armor|铁铆钉上衣
+Iron Rivet Gauntlets|铁铆钉臂甲
+Iron Rivet Greaves|铁铆钉腿甲
+Leather Arm Wraps|皮革腕套
+Leather Crown|皮革头盔
+Leather Headband|皮革头带
+Leather Leg Wraps|皮革绑腿
+Leontiel's Armor|里翁提耶铠甲
+Leontiel's Boots|里翁提耶靴子
+Leontiel's Hat|里翁提耶帽子
+Leontiel's Leather Gloves|里翁提耶皮手套
+Oathseeker Knight Armor|誓约骑士铠甲
+Oathseeker Knight Gauntlets|誓约骑士臂甲
+Oathseeker Knight Greaves|誓约骑士腿甲
+Oathseeker Knight Helm|誓约骑士头盔
+Pelt of Ralva|拉鲁瓦毛皮
+Rakshasa Armor|罗刹铠甲
+Rakshasa Gauntlets|罗刹臂甲
+Rakshasa Greaves|罗刹腿甲
+Rakshasa Helm|罗刹头盔
+Salza's Hood|萨赞风帽
+St. Trina's Blossom|托莉娜孤花
+Winged Serpent Helm|带翼蛇头盔
+Ancient Dragon Knight's Cookbook [1]|古龙骑士的制作笔记【１】
+Ancient Dragon Knight's Cookbook [2]|古龙骑士的制作笔记【２】
+Antiquity Scholar's Cookbook [1]|考古学者的制作笔记【１】
+Antiquity Scholar's Cookbook [2]|考古学者的制作笔记【２】
+Battlefield Priest's Cookbook [1]|战场神父的制作笔记【１】
+Battlefield Priest's Cookbook [2]|战场神父的制作笔记【２】
+Battlefield Priest's Cookbook [3]|战场神父的制作笔记【３】
+Battlefield Priest's Cookbook [4]|战场神父的制作笔记【４】
+Finger-Weaver's Cookbook [1]|指头追寻者的制作笔记【１】
+Finger-Weaver's Cookbook [2]|指头追寻者的制作笔记【２】
+Fire Knight's Cookbook [1]|火焰骑士的制作笔记【１】
+Fire Knight's Cookbook [2]|火焰骑士的制作笔记【２】
+Forager Brood Cookbook [1]|集物虫的制作笔记【１】
+Forager Brood Cookbook [2]|集物虫的制作笔记【２】
+Forager Brood Cookbook [3]|集物虫的制作笔记【３】
+Forager Brood Cookbook [4]|集物虫的制作笔记【４】
+Forager Brood Cookbook [5]|集物虫的制作笔记【５】
+Forager Brood Cookbook [6]|集物虫的制作笔记【６】
+Grave Keeper's Cookbook [1]|守墓者的制作笔记【１】
+Grave Keeper's Cookbook [2]|守墓者的制作笔记【２】
+Greater Potentate's Cookbook [10]|大维壶师的制作笔记【１０】
+Greater Potentate's Cookbook [11]|大维壶师的制作笔记【１１】
+Greater Potentate's Cookbook [12]|大维壶师的制作笔记【１２】
+Greater Potentate's Cookbook [13]|大维壶师的制作笔记【１３】
+Greater Potentate's Cookbook [14]|大维壶师的制作笔记【１４】
+Greater Potentate's Cookbook [1]|大维壶师的制作笔记【１】
+Greater Potentate's Cookbook [2]|大维壶师的制作笔记【２】
+Greater Potentate's Cookbook [3]|大维壶师的制作笔记【３】
+Greater Potentate's Cookbook [4]|大维壶师的制作笔记【４】
+Greater Potentate's Cookbook [5]|大维壶师的制作笔记【５】
+Greater Potentate's Cookbook [6]|大维壶师的制作笔记【６】
+Greater Potentate's Cookbook [7]|大维壶师的制作笔记【７】
+Greater Potentate's Cookbook [8]|大维壶师的制作笔记【８】
+Greater Potentate's Cookbook [9]|大维壶师的制作笔记【９】
+Igon's Cookbook [1]|埃贡的制作笔记【１】
+Igon's Cookbook [2]|埃贡的制作笔记【２】
+Loyal Knight's Cookbook|骑士实习生的制作笔记
+Mad Craftsman's Cookbook [1]|发狂工匠的制作笔记【１】
+Mad Craftsman's Cookbook [2]|发狂工匠的制作笔记【２】
+Mad Craftsman's Cookbook [3]|发狂工匠的制作笔记【３】
+St. Trina Disciple's Cookbook [1]|托莉娜信徒的制作笔记【１】
+St. Trina Disciple's Cookbook [2]|托莉娜信徒的制作笔记【２】
+St. Trina Disciple's Cookbook [3]|托莉娜信徒的制作笔记【３】
+Tibia's Cookbook|提比亚的制作笔记

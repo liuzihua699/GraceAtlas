@@ -1,0 +1,181 @@
+/* Game-only surface. The full artwork remains under a single text column. */
+body.in-game {
+ --sand:#e4c98d;--paper:#f5f2e6;--ash:#c9cbbf;--ui:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ --poem:"STZhongsong","Songti SC","SimSun",serif;--gold:var(--sand);
+ --gp-edge:clamp(32px,6.1vw,144px);--bar:clamp(24px,7vh,92px);
+ --col:clamp(348px,32vw,595px);--type-unit:min(1vw,1.86vh);
+ --head:0px;--faint:#cabb9232;--panel:#161a16f7;--ink:var(--paper);
+ background:#10130f;color:var(--paper);font:16px/1.6 var(--ui);letter-spacing:.02em;
+}
+body.in-game[data-size=large]{--type-unit:min(1.14vw,2.1vh);--col:clamp(374px,36vw,684px)}
+body.in-game[data-size=small]{--type-unit:min(.88vw,1.62vh)}
+body.in-game .header,body.in-game #railFooter,body.in-game .field:after,
+body.in-game .bar,body.in-game #overviewBox,body.in-game .compass,body.in-game #tools,body.in-game #keyline,
+body.in-game #location,body.in-game #guidebar,body.in-game #padBar,body.in-game #railBtn,
+body.in-game:not(.gp-typing) .searchbar {display:none!important}
+body.in-game .workspace,body.in-game.pad-hints .workspace {position:absolute;inset:0;height:100%!important;width:100%;display:block;background:transparent}
+body.in-game .field,body.in-game .rail:not(.closed)~.field {position:absolute;inset:0;isolation:isolate;background:#111812;z-index:0}
+body.in-game #atlas {outline:none!important;z-index:0;box-shadow:none!important}
+body.in-game:not([data-screen=map]) #atlas {pointer-events:none}
+body.in-game #rail,body.in-game #rail.closed {
+ pointer-events:none;position:absolute;top:17%;bottom:17%;height:auto;max-height:none;left:var(--gp-edge);
+ display:flex;justify-content:center;align-items:stretch;z-index:4;width:var(--col);padding:0;opacity:1;
+ border:0;transform:none;box-shadow:none;background:none;backdrop-filter:none;overflow:visible
+}
+body.in-game:not([data-screen=library]) #railBody{
+ pointer-events:auto;flex:0 1 auto;position:relative;padding:4px 6px 6px 2px;scrollbar-width:none;
+ max-height:100%;overflow-y:auto;overflow-x:hidden;text-shadow:0 1px 5px #050605a0;
+ mask-image:none;line-height:1.6;
+}
+body.in-game[data-screen=map] #rail,body.in-game:has(#detail:not([hidden]),#filters:not([hidden]),#group:not([hidden])) #rail{display:none}
+body.in-game #journeyTabs,body.in-game #journeyFoot{
+ position:fixed;display:flex;z-index:9;align-items:center;left:var(--gp-edge);padding:0;margin:0;
+ user-select:none;background:transparent;border:0;white-space:nowrap;pointer-events:none;
+}
+body.in-game #journeyTabs{top:var(--bar);gap:clamp(26px,calc(2.7 * var(--type-unit)),60px);align-items:center}
+body.in-game #journeyFoot{bottom:var(--bar);gap:clamp(18px,calc(2.2 * var(--type-unit)),43px);align-items:center;right:var(--gp-edge)}
+body.in-game #journeyFoot>:last-child{margin-left:auto}
+body.in-game #journeyFoot:has(:only-child){justify-content:flex-end}
+body.in-game #journeyFoot .binding{display:inline-flex;align-items:center;gap:10px;font-size:inherit;color:#eee9d8;font-weight:400}
+body.in-game #journeyFoot .plus{color:#e7e1d0}
+body.in-game #journeyFoot .gp-hint {filter:drop-shadow(0 1px 3px #030504)}
+body.in-game #journeyFoot button:hover .binding{color:#ffe3a0}
+body.in-game .gp-row .gp-name{letter-spacing:.035em}
+body.in-game #journeyTabs[hidden],body.in-game.gp-subpanel #journeyTabs,body.in-game.gp-popover #journeyTabs {display:none!important}
+body.in-game #journeyTabs button,body.in-game #journeyFoot button,
+body.in-game #railBody :is(.gp-row,.gp-more,.gp-start) {
+ pointer-events:auto;background:transparent;box-shadow:none!important;outline:none!important;cursor:pointer;
+ min-height:0;border-radius:0;border:0;color:var(--ash);display:flex;align-items:center;padding:0;
+ font-size:inherit;line-height:1.45;text-align:left;transition:color .14s ease
+}
+body.in-game #journeyTabs .gp-tab {
+ font-size:clamp(17px,calc(1.38 * var(--type-unit)),26px);font-weight:400;letter-spacing:.13em;position:relative;
+ line-height:2.25;color:#b6b8ab;text-shadow:0 1px 7px #080806
+}
+body.in-game #journeyTabs .gp-tab.here,body.in-game #journeyTabs .gp-tab:hover {color:var(--sand)}
+body.in-game #journeyTabs .gp-tab.here:after {
+ content:"";width:130%;height:1px;position:absolute;bottom:0;left:-16%;background:linear-gradient(90deg,transparent,#efd59d 28%,#efd59d 72%,transparent)
+}
+body.in-game #journeyTabs .gp-tab.here:before{content:"";position:absolute;left:calc(50% - 4px);bottom:-2px;width:5px;height:5px;background:#f7dba2;transform:rotate(45deg)}
+body.in-game #journeyFoot .gp-hint{font-size:clamp(16px,1.2vw,22px);line-height:1.8;gap:10px;color:#dfded3;text-shadow:0 1px 5px #000}
+body.in-game #journeyFoot button:hover{color:#ffe6a6}
+body.in-game :is(#journeyTabs,#journeyFoot,#destination) kbd {
+ display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:24px;padding:0 6px;
+ color:#e0ded0;background:transparent;border:1px solid #dbd7bf94;border-radius:5px;
+ font:500 14px/1 "Segoe UI",var(--ui);text-shadow:0 1px 3px #000;box-shadow:none;white-space:nowrap
+}
+body.in-game #journeyTabs kbd{opacity:.7}
+body.in-game :is(#journeyFoot,#destination) kbd:is(.k-a,.k-b,.k-x,.k-y,.k-r3,.k-l3){
+ min-width:0;width:25px;height:25px;padding:0;border-radius:50%;font-size:15px;line-height:23px;border-color:currentColor
+}
+body.in-game :is(#journeyFoot,#destination) kbd:is(.k-r3,.k-l3){font-size:12px}
+body.in-game.ps-pad :is(#journeyFoot,#destination) kbd:is(.k-a,.k-b,.k-x,.k-y){font-size:18px}
+body.in-game #destination{padding-block:clamp(8px,2vh,32px);text-align:left}
+body.in-game #destination .gp-byline{display:flex;gap:14px;color:var(--sand);align-items:center;letter-spacing:.12em;font-size:clamp(15px,calc(1.15 * var(--type-unit)),23px)}
+.gp-byline i{display:inline-block;width:3px;height:3px;transform:rotate(45deg);background:currentColor}
+body.in-game #destination h1,body.in-game .gp-list h2{
+ font:500 clamp(40px,calc(3.7 * var(--type-unit)),76px)/1.28 var(--poem);letter-spacing:.09em;color:#fbf7e8;
+ margin:clamp(12px,2.15vh,32px) 0 0;text-shadow:0 2px 10px #04050380;text-wrap:balance;overflow-wrap:anywhere
+}
+body.in-game #destination h1.two {font-size:clamp(30px,calc(2.7 * var(--type-unit)),58px);line-height:1.35}
+body.in-game #destination h1.long,body.in-game .gp-list h2.gp-long{font-size:clamp(26px,calc(2 * var(--type-unit)),44px);letter-spacing:.035em;line-height:1.4}
+body.in-game #destination p {margin:0}
+body.in-game #destination .gp-range{margin-top:1.3vh;color:#e5ca94;letter-spacing:.04em;font-size:clamp(16px,calc(1.18 * var(--type-unit)),23px);font-variant-numeric:tabular-nums}
+body.in-game #destination .gp-brief,body.in-game .gp-note {
+ font:400 clamp(17px,calc(1.32 * var(--type-unit)),27px)/1.9 var(--ui);color:#d5d5c9;letter-spacing:.025em;
+ margin-top:clamp(19px,3.4vh,55px);max-width:20em;text-wrap:pretty
+}
+body.in-game .gp-actions{display:flex;align-items:center;gap:clamp(24px,3.2vw,64px);margin-top:clamp(22px,5.8vh,100px)}
+body.in-game #destination .gp-actions button{
+ color:var(--ash);font-size:clamp(16px,calc(1.24 * var(--type-unit)),24px);gap:11px;padding-block:8px;letter-spacing:.075em
+}
+body.in-game #destination .gp-actions button.gp-start{color:#f3d596;font-size:clamp(19px,calc(1.5 * var(--type-unit)),31px);font-weight:500}
+body.in-game #destination .gp-actions span{display:contents}
+body.in-game #destination .gp-actions button.gp-start kbd{color:inherit;border-color:currentColor}
+body.in-game #destination .gp-actions button:hover,body.in-game #destination .gp-actions button:focus-visible{color:#ffecbd}
+body.in-game .gp-list h2 {font-size:clamp(28px,calc(2.46 * var(--type-unit)),52px);margin:0 0 clamp(11px,2.7vh,44px);letter-spacing:.105em}
+body.in-game .gp-count{color:#ccb987;font:400 clamp(14px,calc(1.16 * var(--type-unit)),23px)/1.4 var(--ui);letter-spacing:.03em;margin-inline-start:1.6em;white-space:nowrap}
+body.in-game .gp-list .gp-note{margin:0 0 2.8vh;font-size:clamp(15px,calc(1.25 * var(--type-unit)),26px);line-height:1.8;max-width:24em}
+body.in-game #railBody .gp-lines .gp-row{
+ display:flex;width:100%;align-items:flex-start;position:relative;justify-content:center;flex-direction:column;
+ min-height:clamp(46px,7.2vh,105px);font-size:clamp(18px,calc(1.48 * var(--type-unit)),31px);line-height:1.5;
+ color:#b9bbb1;letter-spacing:.05em;padding:.44em .5em .44em 1.32em;isolation:isolate;
+}
+body.in-game #railBody .gp-lines .gp-row.pointed{color:#f1d499}
+body.in-game #railBody .gp-row:before{content:"";position:absolute;left:3px;top:calc(50% - 4px);width:8px;height:8px;transform:rotate(45deg);background:transparent}
+body.in-game #railBody .gp-row.pointed:before{background:currentColor;box-shadow:0 0 12px #f3d48b77}
+body.in-game #railBody .gp-row.pointed:after{content:"";height:100%;width:96%;position:absolute;top:0;left:0;background:linear-gradient(90deg,transparent,#d6b06612 12%,transparent);z-index:-1}
+body.in-game #railBody .gp-lines .gp-row:has(small){min-height:max(3.04em,8.75vh);padding-block:.1em}
+body.in-game #railBody .gp-row small{display:none;overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap;font-size:.78em;color:#d0cfbb;letter-spacing:.02em;line-height:1.6}
+body.in-game #railBody .gp-row.pointed small{display:block}
+body.in-game #railBody .gp-name{display:block;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+body.in-game .gp-brief,body.in-game .gp-note {min-height:0}
+body.in-game .gp-lines {padding:0;margin:0}
+body.in-game #railBody .gp-lines .gp-row:has(.gp-value){flex-direction:row;align-items:center;justify-content:space-between;gap:.8em}
+body.in-game .gp-value{font-size:.9em;letter-spacing:.02em;white-space:nowrap}
+body.in-game .gp-row .gp-value::before,body.in-game .gp-row .gp-value::after{display:inline-block;visibility:hidden;color:#e8c882;padding-inline:.55em}
+body.in-game .gp-row .gp-value::before{content:"‹"}
+body.in-game .gp-row .gp-value::after{content:"›"}
+body.in-game .gp-row.pointed .gp-value::before,body.in-game .gp-row.pointed .gp-value::after{visibility:visible}
+body.in-game .rail .searchbar {border:0;pointer-events:auto;padding:0 0 1em}
+body.in-game #padTarget{
+ left:50%;top:auto;bottom:var(--bar);max-width:39vw;line-height:1.8;transform:translateX(-50%);
+ padding:0 1.3em;box-shadow:none;border:0;border-radius:0;backdrop-filter:none;
+ font-size:clamp(16px,1.2vw,22px);color:#fff2c5;text-shadow:0 1px 5px #030403,0 1px 13px #080804;
+ background:linear-gradient(90deg,transparent,#0b100dde 12%,#0b100dde 88%,transparent)
+}
+body.in-game #padTarget strong{font-weight:500;min-width:0}
+body.in-game #padTarget kbd{color:#fff2c5;flex-shrink:0;border-color:currentColor;border-radius:50%;background:none}
+body.in-game:not([data-screen=map]) #padTarget,body.in-game:is(.gp-popover,.gp-subpanel) #padTarget{display:none!important}
+body.in-game .field .panel,body.in-game .dialog,body.in-game #pickList {
+ border:0;box-shadow:0 15px 100px #06080665;border-radius:2px;background:#131915f7;backdrop-filter:none
+}
+body.in-game .field :is(#detail,#group,#filters){left:var(--gp-edge);right:auto;top:12%;bottom:auto;max-height:75%;width:min(520px,52vw);padding:20px 24px}
+body.in-game .popup-head{background:#131915;color:#e0cd9d}
+body.in-game #railBody .panel,body.in-game .dialog .note {box-shadow:none}
+body.in-game[data-screen=library] #rail{top:12%;bottom:13%;width:min(520px,50vw)}
+body.in-game[data-screen=library] #railBody {background:linear-gradient(110deg,#101714f7,#131812eb);pointer-events:auto;font-size:16px;padding:18px 24px}
+body.in-game #dialog{max-height:75vh;max-width:min(79vw,940px);padding:18px 28px}
+body.in-game #scrim{inset:0;background:#080b08a1;backdrop-filter:blur(8px);padding:14px}
+body.in-game #dialog{font-size:16px}
+body.in-game #dialog :is(p,li){font-size:15px}
+body.in-game.gp-popover :is(#rail,#detail,#group,#filters){visibility:hidden}
+body.in-game #toast{font-size:16px;background:#0d100fed;border:0;box-shadow:none;bottom:15vh}
+body.in-game.gp-popover #journeyFoot{z-index:105}
+body.in-game :is(#detail,#dialog,#filters,#group) .primary{color:#efe2ba;background:#39382b;border-color:#84795a}
+body.in-game :is(#detail,#dialog,#filters,#group,#railBody) :is(.linkrow,.soft,.secondary,.primary,select){border-radius:2px}
+body.in-game :is(#detail,#dialog,#filters,#group,#railBody) :is(.padkey,.check):focus{outline-color:var(--sand)}
+body.in-game :is(#dialog,#railBody,#detail) .tag{border:0;background:none;padding-left:0}
+body.in-game #dialog:has(#padGrid) {max-width:min(72vw,640px)}
+/* The short route view shares the terrain renderer and the replay cursor. */
+body.in-game #dialog:has(#gpCinema:not([hidden])){
+ width:min(88vw,1800px);max-width:none;height:73vh;max-height:none;position:relative;
+ padding:0;border:none;overflow:hidden;box-shadow:none;background:none;border-radius:0;
+}
+body.in-game #dialog:has(#gpCinema:not([hidden]))>:not(#gpCinema,#projection,#walkHint){display:none!important}
+body.in-game #dialog:has(#gpCinema:not([hidden])) #projection{
+ width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;
+ mask-image:linear-gradient(90deg,transparent,#000 14%,#000 84%,transparent),linear-gradient(0deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect
+}
+body.in-game #gpCinema{position:absolute;inset:0;z-index:2;pointer-events:none;text-shadow:0 1px 6px black}
+body.in-game #gpCinema h2{color:#fff5d9;font:400 clamp(22px,calc(2.2 * var(--type-unit)),44px)/1.55 var(--poem);letter-spacing:.04em;margin:6px 0}
+body.in-game #gpCinema h2 span{color:#edd198;font:400 .7em var(--ui);padding-inline:.3em}
+body.in-game .gp-film-label{font-size:clamp(15px,calc(1.17 * var(--type-unit)),24px);color:var(--sand);letter-spacing:.03em}
+body.in-game .gp-film-note{font-size:clamp(14px,calc(1 * var(--type-unit)),22px);color:#ebcb91}
+body.in-game .gp-film-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:#dbd8b72a}
+body.in-game .gp-film-progress i{display:block;background:var(--sand);height:100%;transform-origin:left center}
+body.in-game #dialog:has(#gpCinema:not([hidden])) #walkHint{
+ position:absolute;bottom:2.4vh;left:0;right:0;z-index:2;pointer-events:none;
+ text-align:center;font:400 clamp(15px,calc(1.25 * var(--type-unit)),27px)/1.6 var(--ui);color:#fff2d5;text-shadow:0 1px 5px #000
+}
+body.in-game #padGrid{gap:4px}
+body.in-game #padGrid .soft {background:transparent;border:0;box-shadow:none;min-height:42px}
+body.in-game #padGrid .soft:focus{background:#63532d}
+@media(max-height:650px),(max-width:980px){
+ body.in-game{--gp-edge:4.6vw;--bar:4.35vh;--col:min(380px,43vw)}
+ body.in-game #rail{top:14%;bottom:14%}
+ body.in-game .gp-actions{margin-top:3vh}
+ body.in-game .gp-lines .gp-row{font-size:17px}
+ body.in-game #journeyFoot{gap:18px}
+ body.in-game #journeyFoot .gp-hint{font-size:14px}
+}

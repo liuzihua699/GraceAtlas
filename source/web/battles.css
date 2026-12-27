@@ -1,0 +1,11 @@
+.battle-value{padding:9px 3px;border:1px solid var(--edge);border-radius:9px;text-align:center;background:var(--surface);font-variant-numeric:tabular-nums}
+.battle-value small{display:block;font-size:13px;white-space:nowrap}
+.battle-value strong{font-size:17px}
+.battle-value.best{border-color:var(--green);color:var(--green)}
+.battle-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.battle-grid+.mini{margin-top:7px}
+.battle-grid.status{grid-template-columns:repeat(3,minmax(0,1fr))}
+.battle-advice{padding:0 0 0 1.5em;line-height:1.8;margin:14px 0}
+.battle-advice li{padding-left:.25em;margin-bottom:7px}
+.battle-advice li::marker{color:var(--gold2);font-weight:bold}
+@media(max-width:380px){.battle-grid{gap:4px}.battle-value strong{font-size:15px}.battle-value small{font-size:12px}}
