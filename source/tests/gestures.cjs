@@ -7,6 +7,7 @@ const name=process.env.ATLAS_BENCH||'current';
 assert.ok(/^[a-z0-9-]+$/.test(name));
 const copy='work/gesture-control.html';
 const hooks=()=>{
+ tabTo('explore');
  const a=atlas;
  const at=(x,y)=>[a.x+(x-a.w/2)/a.k,a.y+(y-a.h/2)/a.k];
  const meters={ticks:[],frame:0,byType:{},tags:[],work:[],long:[]};
@@ -28,7 +29,7 @@ const hooks=()=>{
    reset(){
      tag('reset');
      hideSide();clearSearch();atlas.relief.reset();
-     filter.source='all';filter.states='any';redraw();a.focus(a.m.pin(535),20);
+     filter.source='all';filter.states='any';redraw();if(a.ids!==pointGroups.all||pointGroups.all.length!==23316)throw Error('incomplete atlas');a.focus(a.m.pin(535),20);
      const r=a.c.getBoundingClientRect();
      return {x:r.left,y:r.top,w:a.w,h:a.h};
    },

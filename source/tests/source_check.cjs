@@ -3,7 +3,13 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const J=require('../web/journey.js');
 for(const dir of ['web','game','guide','tests']){
   const base=path.join(__dirname,'..',dir);
-  if(!fs.existsSync(base))continue;
+  assert.ok(fs.statSync(base).isDirectory(),dir+' source missing');
+  const entry={web:'shell.html',guide:'desk',game:'panel'}[dir];
+  if(entry){
+    for(const name of (dir==='web'?[entry]:[entry+'.js',entry+'.css'])){
+      assert.ok(fs.statSync(path.join(base,name)).size>0,'missing page component '+name);
+    }
+  }
   for(const name of fs.readdirSync(base))if(/\.[cm]?js$/.test(name)){
     const source=fs.readFileSync(path.join(base,name),'utf8');
     new vm.Script(source,{filename:name});

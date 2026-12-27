@@ -22,9 +22,9 @@ const Pad=(()=>{
  const badge=k=>k.split('/').map(code=>'<kbd class="padkey k-'+code+'">'+esc(symbol(code))+'</kbd>').join('<span class="plus">/</span>');
  const binding=(k,text)=>'<span class="binding">'+badge(k)+'<span>'+esc(text)+'</span></span>';
  const visible=el=>el&&!el.hidden&&el.getClientRects().length>0;
- const root=()=>choice?$('pickList'):!$('scrim').hidden?$('dialog'):!$('detail').hidden?$('detail'):!$('filters').hidden?$('filters'):!$('group').hidden?$('group'):$('railBody');
+ const root=()=>choice?$('pickList'):!$('scrim').hidden?$('dialog'):!$('detail').hidden?$('detail'):!$('filters').hidden?$('filters'):!$('group').hidden?$('group'):desk?.padRoot()??$('railBody');
  const context=()=>root().id+'|'+(root()===$('dialog')?root().getAttribute('aria-label'):root()===$('railBody')?[tab,npc,chapter,term,routePage,selItem].join('|'):'');
- const mapZone=()=>using&&zone==='map'&&root()===$('railBody');
+ const mapZone=()=>using&&zone==='map'&&(root()===$('railBody')||desk&&root()===$('guidebar'));
  const candidate='button:not(:disabled), a[href], select:not(:disabled), input[type=range], input[type=checkbox],summary';
  const controls=(el=root())=>[...el.querySelectorAll(candidate)].filter(visible);
  function id(el){
@@ -125,6 +125,7 @@ const Pad=(()=>{
  }
  function setZone(name){
    zone=name;target=null;show('hover',false);show('padTarget',false);
+   desk?.padZone(name==='map');
    if(name==='map'){
      const marker=selected>=0?selected:tracked();
      hideSide();if(!gamePanel&&marker>=0&&atlas.layer===model.pin(marker)[0])atlas.focusNode(marker,false,true);
@@ -148,10 +149,12 @@ const Pad=(()=>{
      if(preview)return [['lb/rb',preview.directions?'换路段':'换路线'],['ls','沿线移动'],['rs','旋转'],['lt/rt','缩放'],['x',preview.hasActions?'下个动作':'首尾切换'],['y','跟随视角'],['a','确认'],['b','返回']];
      return [['dpad','移动'],['rs','滚动'],['a','确认'],['b','返回'],['menu','快捷菜单']];
    }
-   if(mapZone())return [['ls','平移'],['dpad','选点'],['lt/rt','缩放'],['lb/rb','换层'],['a','选择'],['x',tracked()<0?'筛选':approachNow()?'筛选 / 长按结束入口':'筛选 / 长按跳过'],['y','列表']];
+   const allowSkip=tracked()>=0&&(desk?.canHold()??true);
+   if(mapZone())return [['ls','平移'],['dpad','选点'],['lt/rt','缩放'],['lb/rb','换层'],['a','选择'],['x',!allowSkip?'筛选':approachNow()?'筛选 / 长按结束入口':'筛选 / 长按跳过'],['y','列表']];
+   if(desk?.onGoal())return [['lb/rb','切页'],['a','确认'],['x',desk.canHold()?(approachNow()?'详情 / 长按结束入口':'详情 / 长按跳过'):'详情'],['y','地图'],['r3','搜索'],['menu','更多']];
    const entry=current();
    const choiceAction=entry?.matches('[data-action=inspect],[data-action=pin],[data-action=item-suggest]')?'直接引导':entry?.matches('[data-action=item-open]')?'物品引导':'筛选';
-   const shortcut=canChangeField()?(tracked()>=0?'换点 / 长按跳过':'同种换点'):approachNow()?'长按结束入口段':tracked()>=0?(choiceAction==='筛选'?'长按跳过':'引导 / 长按跳过'):choiceAction;
+   const shortcut=canChangeField()?(allowSkip?'换点 / 长按跳过':'同种换点'):allowSkip&&approachNow()?'长按结束入口段':allowSkip?(choiceAction==='筛选'?'长按跳过':'引导 / 长按跳过'):choiceAction;
    if(root()!==$('railBody'))return [['dpad','移动'],['rs','滚动'],['a','确认'],['b','返回'],['x',shortcut],['menu','快捷菜单']];
    return [['lb/rb','切页'],['a','确认'],['b','返回'],['x',shortcut],['y','地图'],['r3','搜索'],['menu','快捷菜单']];
  }
@@ -304,7 +307,7 @@ const Pad=(()=>{
    return setOption(k,el.type==='checkbox'?el.checked:['dead','speed'].includes(k)?Number(el.value):el.value);
  }
  function hud(visible){options.hud=visible;put(keyName,options);if($('pref-hud'))$('pref-hud').checked=visible}
- function menu(){
+ function menu(allTools=false){
    dismiss();
    if(gamePanel)return gamePanel.menu();
    if($('quickGrid')){hideModal();return}
@@ -321,12 +324,14 @@ const Pad=(()=>{
     ['favorites','star','查看收藏'],['items','book','物品图鉴'],['legendary','chest','传说物品'],['trophies','flag','白金攻略'],['smith','sword','武器强化'],['bells','gem','强化铃珠'],['current-space','relief','本地清单'],['sites','map','地点总览'],['example','route','三维路线示例'],['settings','gear','导航设置'],['pad-config','gear','手柄设置'],
     ['hud','flag',options.hud?'隐藏小提示窗':'显示小提示窗'],['save','save','存档与角色'],['help','help','查看手册'],['relief','relief','地形与楼层'],['map-key','pin','地图图例'],
     ...(game?[['return','back','返回游戏']]:[['theme',daylight()?'moon':'sun',daylight()?'切换至深色主题':'切换至浅色主题']])];
+   const menuEntries=desk&&!game&&!allTools?desk.shortcuts(entries):entries;
    const hero=current>=0?'正在引导　'+N[current].name:next?'下一步　'+N[next.index].name:'自由探索';
    focusHistory.delete('dialog|快捷菜单');
-   modal('快捷菜单','<p class="gold mb truncate">'+esc(hero)+'</p><div class="quickgrid" id="quickGrid">'+entries.map(([k,g,t])=>button('pad-quick',icon(g,19)+t,'soft',k)).join('')+'</div>',true);
+   modal('快捷菜单','<p class="gold mb truncate">'+esc(hero)+'</p><div class="quickgrid" id="quickGrid">'+menuEntries.map(([k,g,t])=>button('pad-quick',icon(g,19)+t,'soft',k)).join('')+'</div>',true);
  }
  function quick(k){
    hideModal();
+   if(k==='all-tools')return menu(true);
    if(k==='hud'){hud(!options.hud);report();toast(options.hud?'小提示已打开':'小提示已隐藏');return}
    if(k==='swap-site')return fieldAlternatives(selected>=0?selected:tracked());
    if(k==='favorite')return navigateAction('star',selected>=0?selected:tracked());
@@ -409,7 +414,7 @@ const Pad=(()=>{
  function cancelHold(){hold=null;show('padHold',false)}
  function skipHold(now){
    if(!hold||hold.type!=='skip')return;
-   if(root()!==hold.root||tracked()!==hold.target||wireTarget()!==hold.wire||prefs.tracking?.step!==hold.step||choice||gamePanel&&!gamePanel.canHold()){cancelHold();return}
+   if(root()!==hold.root||tracked()!==hold.target||wireTarget()!==hold.wire||prefs.tracking?.step!==hold.step||choice||(gamePanel||desk)&&!(gamePanel||desk).canHold()){cancelHold();return}
    const d=now-hold.since;
    if(d>=700){
      const was=hold.target;cancelHold();skipTracked();refresh();
@@ -422,13 +427,14 @@ const Pad=(()=>{
    if(choice)return dismiss();
    if(mapZone())return setZone('list');
    if(root()===$('railBody')&&!term&&tab==='items'&&selItem)return itemsAction('item-back','');
-   if(root()===$('railBody')&&!term&&!npc&&chapter<0&&tab!=='map')return tabTo('map');
+   if(!desk&&root()===$('railBody')&&!term&&!npc&&chapter<0&&tab!=='map')return tabTo('map');
    back();
  }
  function actionX(){
    if(choice)return;
    if($('padGrid'))return key('del');
    if(preview)return preview.next();
+   if(desk?.onGoal()){inspect(tracked()>=0?tracked():nextPlan()?.index);return}
    if(canChangeField())return fieldAlternatives(selected);
    const el=current();
    if(el?.dataset.action==='item-suggest')return el.click();
@@ -477,8 +483,8 @@ const Pad=(()=>{
        else if(!$('scrim').hidden)move(step>0?'down':'up',true);
        else if(mapZone()){target=null;navigateAction('layer',(atlas.layer+step+layers.length)%layers.length)}
        else{
-         const keys=Object.keys(navTabs),pos=Math.max(0,keys.indexOf(tab==='items'?'stats':tab));
-         zone='list';tabTo(keys[(pos+step+keys.length)%keys.length]);
+         const keys=desk?.tabs??Object.keys(navTabs),pos=Math.max(0,keys.indexOf(desk?.section()??(tab==='items'?'stats':tab)));
+         zone='list';navigateAction('nav',keys[(pos+step+keys.length)%keys.length]);
        }
      }else if(code==='y'){
        if(preview)preview.camera();else if($('padGrid'))key('show');
@@ -521,7 +527,7 @@ const Pad=(()=>{
    // Preserve a valid focus when moving from mouse/keyboard to gamepad.
    // A deliberate opener still calls engage(true) in showGuide.
    if(!using)engage();
-   if(gamePanel&&hold&&(edge&~0x4000))cancelHold();
+   if((gamePanel||desk)&&hold&&(edge&~0x4000))cancelHold();
    if(edge&0x20){dispatch('view');return}
    if(edge&0x10){dispatch('menu');return}
    if(edge&(options.flip?0x1000:0x2000)){cancelHold();dispatch('back');return}
@@ -529,7 +535,7 @@ const Pad=(()=>{
    const hit=edge&0x8000?'y':edge&0x0100?'lb':edge&0x0200?'rb':edge&64?'l3':edge&128?'r3':'';
    if(hit){cancelHold();dispatch(hit);return}
    if(edge&0x4000){
-     if(tracked()>=0&&$('scrim').hidden&&!choice&&(!gamePanel||gamePanel.canHold()))hold={type:'skip',target:tracked(),wire:wireTarget(),step:prefs.tracking.step,since:t,root:root()};
+     if(tracked()>=0&&$('scrim').hidden&&!choice&&((gamePanel||desk)?.canHold()??true))hold={type:'skip',target:tracked(),wire:wireTarget(),step:prefs.tracking.step,since:t,root:root()};
      else{dispatch('x');return}
    }
    if(b&0x4000&&hold){skipHold(t);return}

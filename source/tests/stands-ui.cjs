@@ -21,7 +21,7 @@ const d=require('../../data/book.json'),doors=require('../../data/entrances.json
  const check=async()=>assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#dialog,#dialog article>*,#detail:not([hidden])')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+4).map(el=>el.id||el.className)),[]);
  try{
    await load();
-   await p.locator('#filtersBtn').click();
+   await p.locator('#tabs [data-key=explore]').click();await p.locator('#filtersBtn').click();
    await p.locator('#sourceSel').selectOption('untraced');
    await p.locator('#areaSel').selectOption('宁姆格福');
    await click('list',null,'#filters');
@@ -31,7 +31,7 @@ const d=require('../../data/book.json'),doors=require('../../data/entrances.json
    assert.equal(await p.locator('#detail [data-action="follow"],#detail [data-action="path-view"]').count(),0);
    await check();await picture('no-route');
    await load();
-   await p.locator('#filtersBtn').click();
+   await p.locator('#tabs [data-key=explore]').click();await p.locator('#filtersBtn').click();
    await p.locator('#sourceSel').selectOption('halts');
    await p.locator('#areaSel').selectOption('魔法学院');
    await click('list',null,'#filters');
@@ -42,7 +42,7 @@ const d=require('../../data/book.json'),doors=require('../../data/entrances.json
    assert.match(await text('#dialog'),/水车/);await check();await picture('wheel-preview');
    await p.keyboard.press('Escape');
    await load();
-   await p.locator('#filtersBtn').click();
+   await p.locator('#tabs [data-key=explore]').click();await p.locator('#filtersBtn').click();
    await p.locator('#sourceSel').selectOption('caution');
    await p.locator('#areaSel').selectOption('希芙拉河');
    await click('list',null,'#filters');

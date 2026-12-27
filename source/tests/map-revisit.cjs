@@ -6,7 +6,8 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url');
 const copy='work/atlas-revisit.html';
 const inject=()=>{
  window.revisitMap=()=>{
-   filter.source='all';filter.states='any';redraw();
+   filter.source='all';filter.states='any';tabTo('explore');
+   if(atlas.ids!==pointGroups.all||pointGroups.all.length!==23316)throw Error('incomplete atlas');
    return atlas;
  };
 };
@@ -17,6 +18,10 @@ fs.writeFileSync(copy,test);
 async function visit(b,variant){
  const p=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1.5,locale:'zh-CN'});
  const faults=[];
+ let observed=0,lastPaint=Date.now(),deadline;
+ p.on('console',m=>{
+   if(m.text().startsWith('terrain-ready ')){observed++;lastPaint=Date.now()}
+ });
  p.on('pageerror',e=>faults.push(e.message.slice(0,100)));
  p.on('request',r=>{if(/^https?:/.test(r.url()))faults.push('external '+r.resourceType())});
  try{
@@ -26,7 +31,14 @@ async function visit(b,variant){
   });
   await p.goto(pathToFileURL(path.resolve(copy)).href);
   await p.waitForSelector('html[data-loaded=true]',{timeout:6800});
-  const out=await p.evaluate(async variant=>{
+  // A stopped compositor cannot execute a requestAnimationFrame timeout.
+  // Watch the rendered output from outside the page as well.
+  const watchdog=new Promise((_,reject)=>{
+    deadline=setInterval(()=>{
+      if(Date.now()-lastPaint>13500)reject(Error('no new map frame '+variant+' after '+observed+' complete layers'));
+    },500);
+  });
+  const out=await Promise.race([watchdog,p.evaluate(async variant=>{
    const a=revisitMap(),t=a.relief,r=t.raster;
    const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
    const landmarks=[535,751,1391,338,5183,4824,1149,3101,252,2654,1294,7];
@@ -53,7 +65,7 @@ async function visit(b,variant){
      }
      const v=r.picture.view;
      if(a.layer!==point[0]||v.layer!==a.layer||v.world!==t.world||v.dawn!==(pass!==1)||Math.abs(v.ratio-devicePixelRatio)>.0001||v.moving||t.failed.size||r.errors.size)throw Error('stale map '+variant+' '+i);
-     result.hops++;if(r.worker)result.workers++;
+     result.hops++;if(r.worker)result.workers++;console.log('terrain-ready '+result.hops);
      result.waits.push(Math.round(performance.now()-ended));
      if(!result.layers.includes(a.layer))result.layers.push(a.layer);
      result.chunks=Math.max(result.chunks,t.memo.size);
@@ -64,7 +76,8 @@ async function visit(b,variant){
    }
    if(document.querySelectorAll('link[href*="tiles/relief/"],span[id^="relief-"]').length)throw Error('unreleased tile carriers');
    return result;
-  },variant);
+  },variant)]);
+  assert.equal(observed,out.hops);
   assert.equal(out.layers.length,4);
   assert.equal(out.hops,variant==='local'?12:36);
   assert.equal(out.inputs,8*out.hops);
@@ -75,7 +88,7 @@ async function visit(b,variant){
   assert.deepEqual(faults,[]);
   console.log('PASS',variant,out.hops,'changes',out.inputs,'inputs',Math.max(...out.waits),'ms max settle',out.chunks,'map tiles',out.workerKeys,'render tiles');
   return out;
- }finally{await p.close()}
+ }finally{clearInterval(deadline);await p.close()}
 }
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking','--no-first-run']});

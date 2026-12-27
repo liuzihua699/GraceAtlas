@@ -56,7 +56,7 @@ let toastTimer;
 function toast(message,time=3000){clearTimeout(toastTimer);$('toast').textContent=message;show('toast');toastTimer=setTimeout(()=>show('toast',false),time)}
 const normal={slot:-1,name:'手动探索',source:'manual',flags:{},cycle:0};
 let sample=normal,slots=[],fileInfo={},issues=[],saveHandle=null,heldBuffer=null,reading=false,readAt=0,lastReadStamp=0,token=0;
-let gamePanel=null;
+let gamePanel=null,desk=null;
 let native=false,game=false,testing=false,signal={},liveSeen=false,linkKey='',liveUpdated=0,hasInit=false;
 let tab='map',term='',selected=-1,atlas,preview,chapter=-1,npc='',routePage='',videoSection=1,filterSub='',stepView=-1;
 let visibleList=[],resultIds=[],cluster=[],planResult,model,prefs,undo=null,storageWarned=false;
@@ -119,7 +119,7 @@ function readTrack(t){
   }
   if(kind==='list'&&!Array.isArray(t.queue))kind='single';
   p.tracking={kind,key,id:t.id,revisit:!!t.revisit,step:kind==='npc'?t.step:-1};
-  if(gamePanel&&kind==='journey'&&t.itinerary){
+  if((gamePanel||desk)&&kind==='journey'&&t.itinerary){
     const {mode,tag,stage}=t.itinerary;
     if(Object.hasOwn(modes,mode)&&(tag===mode||mode==='beginner'&&tag==='main')&&Number.isInteger(stage)&&J.stages[tag]?.[stage])
       p.tracking.itinerary={mode,tag,stage};
@@ -158,6 +158,7 @@ function switchProfile(s,notify=true){
  const key=keyFor(s),changed=key!==keyFor(sample);
  if(changed&&hasInit){endStudy(true);hideModal();atlas.preview=null;atlas.path=null;atlas.via=null;atlas.relief.reset();atlas.relief.anchor=-1}
  if(changed||!prefs){selItem='';itemBack=[];itemQuery='';prefs=sanitize(getLocal(key,null));undo=null;selected=-1;linkKey='';if(changed){hideSide();npc='';chapter=-1;routePage='';clearSearch()}}
+ if(changed)desk?.reset();
  sample=s;buildModel();
  if(model.prefs.tracking)advanceIfRead();
  if(atlas&&(changed||notify)){
@@ -251,7 +252,7 @@ function seqCandidates(kind,key=''){
    const n=A.pin3(N[i]);
    if(!pos||model.pin(i)[0]!==pos[0]||A.distance(pos,model.pin(i))>=750)return false;
    if(here&&n.block&&here!==n.block&&(!A.inWorld(here)||!A.inWorld(n.block)||here.slice(0,3)!==n.block.slice(0,3)))return false;
-   return N[i].kind!=='主线支线';
+   return desk&&!game?desk.collectible(i):N[i].kind!=='主线支线';
   });
   const origin=model.pos?-1:tracked()>=0?tracked():selected>=0?selected:nextPlan()?.index;
   return kind==='near'||listMode==='near'?nearby.map(i=>[i,model.proximity(i,origin)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]):nearby;
@@ -328,7 +329,7 @@ function assignTrack(i,kind='single',key='',step=-1,queue,nearest=false,automati
  const q=kind==='npc'?model.routeStates.get(key):null;
  const revisit=q?!!(q.evidence[step]||step<q.stage||q.manual[step]):model.passed(i)&&kind==='single';
  prefs.tracking={id:n.id,kind,key,step,revisit,queue};
- if(kind==='journey')gamePanel?.rememberItinerary(prefs.tracking,i);
+ if(kind==='journey')(gamePanel||desk)?.rememberItinerary(prefs.tracking,i);
  if(kind==='list')prefs.tracking.nearest=!!nearest;
  if((automatic||gamePanel)&&mustCheck(prefs.tracking))prefs.tracking.checkpoint=true;
  if(game&&prefs.autoEntry&&sample.source==='live'){
@@ -362,7 +363,7 @@ function advanceIfRead(){
  if(t.kind==='passage'){advancePassage(t,i);return}
  if(rs?.stop){clearTarget(false);return}
  const done=rs?rs.ended||rs.stage>t.step||rs.evidence[t.step]===true||!!rs.manual[t.step]:model.passed(i);
- if(!done&&!(t.kind==='journey'&&gamePanel?.passedMilestone(t,i)))return;
+ if(!done&&!(t.kind==='journey'&&(gamePanel||desk)?.passedMilestone(t,i)))return;
  if(t.springBack&&N[i]?.extraType===6){
    const target=ref(t.springBack);
    if(target===N[i].travel.pair){
@@ -385,7 +386,7 @@ function saveUndo(){
 function restoreUndo(){
  if(!undo)return;
  Object.assign(prefs,undo);undo=null;savePrefs();buildModel();linkKey='';
- if(tracked()>=0){selected=tracked();atlas.focusNode(selected,true,true);openDetail()}
+ if(tracked()>=0&&!desk?.onGoal()){selected=tracked();atlas.focusNode(selected,true,true);openDetail()}
  redraw();toast('已撤回上次手动操作');
 }
 function mark(i,op){
@@ -479,6 +480,7 @@ function openDetail(){
 }
 function inspect(i,follow=false,keep=false,trackKind='single',key='',step=-1){
  if(!N[i])return;
+ desk?.rememberView();
  const goal=N[i],travel=goal.travel;
  if(follow&&(goal.markerOnly||game&&goal.halt?.previewOnly)){selected=i;atlas.focusNode(i,true,keep);openDetail();redraw();fieldAlternatives(i);return}
  if(follow&&haltNeedsPassage(i)){inspect(i,false,keep);showPassage(i);return}

@@ -34,7 +34,7 @@ const assert=require('node:assert/strict');
   const picture=async name=>{await page.waitForTimeout(150);await page.screenshot({path:'work/'+name+'.png',style:'#toast{display:none!important}'})};
   const run=async (...seq)=>{for(const n of seq)await tap(n)};
   const pressed=async (button,n)=>{for(let j=0;j<n;j++)await step(button)};
-  assert.equal(await focus(),'follow-plan|');
+  assert.equal(await focus(),'follow-plan|15');
   assert.ok(await page.evaluate(()=>mock.log.some(m=>m.type==='suggestion'&&m.advice)));
   assert.ok(await page.evaluate(()=>{
     const nav=document.querySelector('.header nav button.active'),layer=document.querySelector('.header nav button:not(.active)');
@@ -88,9 +88,10 @@ const assert=require('node:assert/strict');
   await run(a,up,up,a);assert.equal(await page.locator('#sourceSel').inputValue(),'guide');
   await run(up,right,a);assert.ok(await page.locator('#padChoice').isVisible());await run(b,b,b);
   console.log('PASS pad keyboard HC -> jar village, marker, layers, sticks, trigger and picker');
-  await tap(rb);assert.match(await attr('#tabs .active'),/旅程/);
-  await tap(rb);assert.match(await attr('#tabs .active'),/支线/);await tap(rb);assert.match(await attr('#tabs .active'),/视频/);
-  await tap(rb);assert.match(await attr('#tabs .active'),/进度/);await tap(rb);assert.match(await attr('#tabs .active'),/行旅地图/);
+  await page.locator('#tabs [data-key=map]').click();
+  for(const title of ['支线','收集','地图','更多','目标']){
+    await tap(rb);assert.equal(await attr('#tabs .active'),title);
+  }
   // Search and replace one pinned resource using only XInput reports.
   await tap(r3);
   const letters='abcdefghijklmnopqrstuvwxyz0123456789';

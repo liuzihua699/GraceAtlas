@@ -13,7 +13,8 @@ const rows=require('../../data/videos.json').rows;
  try{
   await p.goto(pathToFileURL(path.resolve('../艾尔登法环·赐福行旅.html')).href);
   await p.waitForSelector('html[data-loaded=true]');
-  await p.locator('[data-action="nav"][data-key="video"]').first().click();
+  await p.locator('#tabs [data-key=more]').click();
+  await p.locator('#railBody [data-action="nav"][data-key="video"]').click();
   let total=0,marks=0,cues=0;
   for(const group of [0,1,2,3]){
    const expected=rows.filter(r=>r.group===group);

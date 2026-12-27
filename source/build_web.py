@@ -36,12 +36,17 @@ css='\n'.join(read(web/file)for file in ['base.css','layout.css','items.css','ma
 if in_game:
     panel=root/'source/game'
     assert js.rstrip().endswith('initPage();')
-    # Only the game profile loads the reduced interface. Both packages use
-    # the same local coordinates, route data and gamepad decoder.
+    # Separate presentation layers share the map, progress model and gamepad decoder.
     js=js.rstrip().removesuffix('initPage();')+'\n'+read(panel/'compass.js')+'\n'+read(panel/'panel.js')+'\ninitPage();'
     js=js.replace("'GraceAtlas/tiles/","'../tiles/").replace("'QuestTracker/QuestTracker/","'../../QuestTracker/QuestTracker/")
     assert not re.search('</script',js,re.I)
     css+='\n'+read(panel/'panel.css')
+else:
+    guide=root/'source/guide'
+    assert js.rstrip().endswith('initPage();')
+    js=js.rstrip().removesuffix('initPage();')+'\n'+read(guide/'desk.js')+'\ninitPage();'
+    assert not re.search('</script',js,re.I)
+    css+='\n'+read(guide/'desk.css')
 html=read(web/'shell.html').replace('/*STYLE*/',css).replace('/*CODE*/','\n(()=>{\n'+js+'\n})();')
 html=html.replace('__APP_ICON__',base64.b64encode((data/'guide.ico').read_bytes()).decode('ascii'))
 for key,file in [('BOOK','book'),('VIDEO','videos'),('SAMPLES','samples'),('GEAR','gear'),('PATHS','paths'),('ENTRANCES','entrances'),('TILES','tiles'),('RELIEF','relief'),('COLLECTION','collection')]:

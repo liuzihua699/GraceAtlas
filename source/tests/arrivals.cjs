@@ -6,6 +6,8 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
  const errors=[],requests=[];
  p.on('pageerror',e=>errors.push(e.message.slice(0,140)));
  p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.resourceType())});
+ // A restored session shows the active step on the destination page.
+ const guidance=':is(body.quiet #railBody,body:not(.quiet) #guidebar)';
  const a=(name,key,root='')=>p.locator(root+' [data-action="'+name+'"]'+(key==null?'':'[data-key="'+key+'"]')).first();
  const click=(...args)=>a(...args).click({timeout:3050});
  const text=s=>p.locator(s).innerText();
@@ -17,8 +19,8 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
    await p.goto(pathToFileURL(path.resolve('../艾尔登法环·赐福行旅.html')).toString());await loaded();
    await p.locator('#query').fill('初始之地赐福');await click('inspect',11,'#railBody');
    await click('follow',11,'#detail');
-   assert.match(await text('#guidebar'),/漂流墓地出口/);
-   await click('tracked',null,'#guidebar');await click('landmark-view',11,'#detail');await check();
+   assert.match(await text(guidance),/漂流墓地出口/);
+   await click('tracked',null,guidance);await click('landmark-view',11,'#detail');await check();
    assert.match(await text('#dialog'),/漂流墓地出口/);
    assert.doesNotMatch(await text('#dialog'),/尚未确认开启此处赐福/);
    await picture('first-grace');
@@ -26,8 +28,8 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
    await p.setViewportSize({width:1440,height:900});
    await click('landmark-step',10,'#dialog');assert.match(await text('#detail'),/漂流墓地出口/);
    await p.keyboard.press('Escape');
-   if(await a('end-example',null,'#guidebar').isVisible())await click('end-example',null,'#guidebar');
-   if(await a('cancel',null,'#guidebar').isVisible())await click('cancel',null,'#guidebar');
+   if(await a('end-example',null,guidance).isVisible())await click('end-example',null,guidance);
+   if(await a('cancel',null,guidance).isVisible())await click('cancel',null,guidance);
    console.log('PASS first outdoor grace from graveyard exit, jump to origin and narrow layouts');
    for(const [key,id,desc]of [['初战接肢贵族',2,'拿到褪色者老指'],['圣龙徽护符',114,'低处洞口'],['指头之母',5144,'传送到产房']]){
      await p.locator('#query').fill(key);await click('inspect',id,'#railBody');
@@ -54,12 +56,12 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
    assert.match(await text('#dialog'),/祭典与战场分两段/);
    await picture('starscourge');
    await click('via-start','1828|field-redmane','#dialog');
-   assert.match(await text('#guidebar'),/不破大桥/);
-   await click('via-end',null,'#guidebar');
-   assert.match(await text('#guidebar'),/海滩传送门/);
-   await p.reload();await loaded();assert.match(await text('#guidebar'),/海滩传送门/);
-   await click('via-end',null,'#guidebar');assert.match(await text('#guidebar'),/碎星拉塔恩/);
-   await click('cancel',null,'#guidebar');
+   assert.match(await text(guidance),/不破大桥/);
+   await click('via-end',null,guidance);
+   assert.match(await text(guidance),/海滩传送门/);
+   await p.reload();await loaded();assert.match(await text(guidance),/海滩传送门/);
+   await click('via-end',null,guidance);assert.match(await text(guidance),/碎星拉塔恩/);
+   await click('cancel',null,guidance);
    console.log('PASS arena exits, paired academy seals, Dectus Lift, two Radahn waygates and restore');
    await target('欧赫宝剑',1615);await check();
    const exit=await text('#dialog');
@@ -81,9 +83,9 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
    assert.ok(note.indexOf('监牢上层钥匙')<note.indexOf('监牢下层钥匙'));
    await picture('lament');
    await click('passage-start',4685,'#dialog');
-   assert.match(await text('#guidebar'),/监牢上层钥匙/);
+   assert.match(await text(guidance),/监牢上层钥匙/);
    for(const [v,r] of [[4669,/上层钥匙打开/],[4671,/监牢下层钥匙/],[4682,/下层铁笼/],[4683,/喟叹头颅/]]){
-     await click('mark',v,'#detail');assert.match(await text('#guidebar'),r);
+     await click('mark',v,'#detail');assert.match(await text(guidance),r);
    }
    console.log('PASS both keys and both locks lead to the torch with no boss shortcut');
    await click('nav','stats');await click('paintings',null,'#railBody');await check();

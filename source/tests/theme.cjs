@@ -53,9 +53,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    await action('theme');await theme('night');await inspect('night');
    await p.reload();await loaded();await theme('night');await action('theme');await theme('dawn');
    await p.reload();await loaded();await theme('dawn');
-   await action('filters');await inspect('dawn-filters');await action('filters');
-   await action('save');await inspect('dawn-save');await action('close-modal');
-   for(const section of ['route','npc','video','stats']){await action('nav',section);await inspect('dawn-'+section,false)}
+   await action('nav','explore');await action('filters');await inspect('dawn-filters');await action('filters');
+   await action('nav','more');await action('connect',null,'#railBody');await inspect('dawn-save');await action('close-modal');
+   for(const section of ['route','npc','video','stats']){await action('nav',section==='npc'?'side':'more','#tabs');await action('nav',section,'#railBody');await inspect('dawn-'+section,false)}
    await action('nav','map');await p.locator('#query').fill('钩爪护符');
    await action('inspect',535,'#railBody');await action('ground-view',535,'#detail');
    await p.waitForFunction(()=>document.querySelector('#keyline').innerText.includes('史东薇尔')&&document.getElementById('atlas').dataset.terrain==='ready');
@@ -69,8 +69,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    for(const width of [1920,1440,1400,1366,1321,1280,1111,1000,930,891,800,751,721,720,420,390,375,360,320]){
      await p.setViewportSize({width,height:width>1200?800:740});
      if(width===390){
-      assert.equal(await p.locator('#railBtn').innerText(),'查看地图');
-      await action('rail');assert.equal(await p.locator('#railBtn').innerText(),'查看攻略');await action('rail');
+      assert.ok(await p.locator('#railBtn').isHidden());
+      assert.ok(await p.locator('#railBody [data-action=follow-plan]').isVisible());
+      assert.ok(await p.locator('#atlas').isVisible());
      }
      await inspect('dawn-'+width,[390,930].includes(width));
    }

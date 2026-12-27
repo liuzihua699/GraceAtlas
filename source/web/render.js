@@ -22,6 +22,7 @@ function selectTheme(next,remember=false){
 }
 function renderHeader(){
  renderTheme();
+ if(desk)return desk.header();
  fill('tabs',Object.entries(navTabs).map(([k,[g,t]])=>button('nav',icon(g,17)+t,tab===k||tab==='list'&&k==='map'||tab==='items'&&k==='stats'?'active':'',k)).join(''));
  const now=sample.slot>=0,status=game?(signal.ready?'离线角色已连接':'等待离线角色'):now?(fileInfo.watch?'自动重读':'本地快照'):'未读取存档';
  fill('connection','<i class="indicator '+(game?signal.ready?'ok':'warn':now?'ok':'')+'"></i><span class="truncate">'+esc(status)+'</span>');
@@ -29,6 +30,7 @@ function renderHeader(){
  fill('aboutBtn',icon('help',19));
 }
 function renderBottom(){
+ if(desk?.bottom())return;
  const i=tracked(),t=prefs.tracking,layer=atlas.layer;
  const previewOn=atlas.preview!=null;
  const held=prefs.detour;
@@ -75,7 +77,7 @@ function layerUI(){
  fill('layers',layers.map(([t,g],i)=>button('layer',icon(g,15)+t,atlas.layer===i?'active':'',i)).join(''));
 }
 function mapEvent(what,arg){
- if(gamePanel?.mapEvent(what,arg))return;
+ if(gamePanel?.mapEvent(what,arg)||desk?.mapEvent(what,arg))return;
  if(what==='layer'){if(atlas){layerUI();renderBottom()}return}
  if(what==='imageError'){toast('未载入底图，仍可按坐标查看。请保留同目录下的本机地图文件。',5000);return}
  if(what==='hi'){if(native)send({type:'map',layer:arg});return}
@@ -102,17 +104,18 @@ function mapEvent(what,arg){
 function redraw(){
  if(gamePanel?.render())return;
  renderHeader();
- visibleList=listForMap();
- const job=nextPlan();
+ const job=nextPlan(),page=desk?.page(job);
+ visibleList=page?.ids??listForMap();
  atlas.via=atlas.preview==null?approachNow():null;
  referenceRoute(paused()?-1:tracked());savedOnRoute();
- const rail=term?searchPage():tab==='npc'?makeNpcs():tab==='video'?makeVideos():tab==='route'?makeRoutes():tab==='items'?itemListPage():tab==='stats'?makeStats():tab==='list'?makeList():makeHome();
+ const rail=page?.html?.()??(term?searchPage():tab==='npc'?makeNpcs():tab==='video'?makeVideos():tab==='route'?makeRoutes():tab==='items'?itemListPage():tab==='stats'?makeStats():tab==='list'?makeList():makeHome());
  fill('railBody',rail);
  if(selected>=0&&!$('detail').hidden)fill('detail',detailHtml(selected));
  if(!$('filters').hidden)fill('filters',filtersHtml());
  layerUI();legend();
  const suggest=['guide','all'].includes(filter.source)&&tab==='map'&&!term&&tracked()<0&&selected<0&&atlas.preview==null&&job&&passes(job.index)?job.index:-1;
- atlas.set(model,visibleList,tracked(),selected,suggest);
+ atlas.set(model,visibleList,tracked(),selected,page?.pin??suggest);
+ desk?.center();
  renderBottom();pushTarget();Pad.refresh();
 }
 function initPage(){
@@ -121,7 +124,7 @@ function initPage(){
  fill('tools','<div class="panel">'+button('relief',icon('relief',21),'','','地形与楼层')+'</div><div class="panel">'+button('zoom-in',icon('plus',18),'','','放大地图')+button('zoom-out',icon('minus',18),'','','缩小地图')+'</div>'+
   '<div class="panel">'+button('locate',icon('axis',20),'','','定位到我或当前目标')+button('fit',icon('focus',18),'','','查看全图')+'</div>');
  atlas=new AtlasMap($('atlas'),index,mapEvent);
- gamePanel?.mount();
+ gamePanel?.mount();desk?.mount();
  // Back/forward cache restores the same page. Release resources only on a real exit.
  window.addEventListener('pagehide',e=>{
    if(e.persisted)return;

@@ -26,11 +26,14 @@ class ContourSheet {
      bytes+=t.bytes;
      if(bytes>5000000||this.tiles.size>56)this.tiles.delete(name);
    }
-   const canvas=local?document.createElement('canvas'):new OffscreenCanvas(width,height);
-   if(local){canvas.width=width;canvas.height=height}
-   // Keep interactive previews on a software surface so their transfers
-   // cannot queue behind the map compositor. Let Chromium accelerate the
-   // final, pixel-density-matched image once the gesture ends.
+   // After transferToImageBitmap the worker still owns the empty canvas.
+   // Keep one surface per resolution profile. A new context for every
+   // position can exhaust GPU resources while switching layers at HiDPI.
+   const key=v.moving?'motionSheet':'stillSheet';
+   let canvas=local?document.createElement('canvas'):this[key];
+   if(!canvas)canvas=this[key]=new OffscreenCanvas(width,height);
+   if(canvas.width!==width)canvas.width=width;
+   if(canvas.height!==height)canvas.height=height;
    const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:local||!!v.moving||!!v.large});
    if(!ctx)throw Error('terrain context unavailable');
    ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -115,6 +118,13 @@ function paintWorker(){
    }catch{self.postMessage({failed:true})}
  };
 }
+// A fallback browser returns a regular HTMLCanvasElement instead of an
+// ImageBitmap. Release its backing store as soon as a newer frame is ready.
+function closeTerrainBitmap(bitmap){
+ if(!bitmap)return;
+ if(typeof bitmap.close==='function')bitmap.close();
+ else if(bitmap instanceof HTMLCanvasElement)bitmap.width=bitmap.height=1;
+}
 class TerrainRenderer {
  constructor(atlas){
    this.a=atlas;this.busy=null;this.latest=null;this.picture=null;this.keys=new Set();this.errors=new Set();
@@ -123,7 +133,7 @@ class TerrainRenderer {
  dispose(){
    this.disposed=true;this.tried=true;clearTimeout(this.timer);clearTimeout(this.hold);
    this.worker?.terminate();this.worker=null;this.busy=null;this.latest=null;
-   this.picture?.bitmap?.close?.();this.picture=null;this.keys.clear();this.errors.clear();
+   closeTerrainBitmap(this.picture?.bitmap);this.picture=null;this.keys.clear();this.errors.clear();
    this.offline?.tiles.clear();this.offline=null;
  }
  start(){
@@ -168,16 +178,16 @@ class TerrainRenderer {
    }
  }
  finish(data){
-   if(this.disposed||!this.busy){data.bitmap?.close?.();return}
+   if(this.disposed||!this.busy){closeTerrainBitmap(data.bitmap);return}
    clearTimeout(this.timer);
    if(data.failed&&this.worker){this.fallback();return}
    const v=this.busy;this.busy=null;
    if(data.failed){this.errors.add(v.stamp);this.keys.clear();this.a.request();return}
    this.keys=new Set(data.keys);
    if(this.latest?.view.group===v.group){
-     this.picture?.bitmap.close?.();
+     closeTerrainBitmap(this.picture?.bitmap);
      this.picture={view:v,bitmap:data.bitmap};
-   }else data.bitmap.close?.();
+   }else closeTerrainBitmap(data.bitmap);
    this.a.request();this.post();
  }
  skip(){

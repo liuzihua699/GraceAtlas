@@ -2,7 +2,7 @@
 // No save, process or Internet access. Exercise actual wheel events and Pad.accept.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const inject=()=>{
- window.lab={atlas,N,index,inspect,Pad,filter,redraw,setMode:source=>{filter.source=source;filter.states='any';redraw()},clear:()=>{hideSide();redraw()}};
+ window.lab={atlas,N,index,inspect,Pad,filter,redraw,setMode:source=>{filter.source=source;filter.states='any';tabTo('explore');if((source==='all'&&atlas.ids!==pointGroups.all)||pointGroups.all.length!==23316)throw Error('incomplete atlas')},clear:()=>{hideSide();redraw()}};
 };
 (async()=>{
  const name=process.env.ATLAS_BENCH||'run';

@@ -6,6 +6,8 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
  const errors=[],requests=[];
  p.on('pageerror',e=>errors.push(e.message.slice(0,140)));
  p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.resourceType())});
+ // A restored session shows the active step on the destination page.
+ const guidance=':is(body.quiet #railBody,body:not(.quiet) #guidebar)';
  const a=(name,key,root='')=>p.locator(root+' [data-action="'+name+'"]'+(key==null?'':'[data-key="'+key+'"]')).first();
  const click=(...args)=>a(...args).click({timeout:3050});
  const text=s=>p.locator(s).innerText();
@@ -29,19 +31,19 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
    assert.match(await text('#dialog'),/沿梯子|面向梯子/);await picture('boxes-up');
    await p.keyboard.press('Escape');
    await click('chambers',3101,'#detail');await click('chamber-start','3101|home','#dialog');
-   assert.match(await text('#guidebar'),/入口墓室的传送箱/);
+   assert.match(await text(guidance),/入口墓室的传送箱/);
    await click('via-end',null,'#detail');
-   assert.match(await text('#guidebar'),/幻影墙后方的箱子/);
+   assert.match(await text(guidance),/幻影墙后方的箱子/);
    await p.reload();await loaded();
-   assert.match(await text('#guidebar'),/幻影墙后方的箱子/);
-   await click('tracked',null,'#guidebar');
-   if(!await a('via-end',null,'#detail').isVisible())await click('tracked',null,'#guidebar');
+   assert.match(await text(guidance),/幻影墙后方的箱子/);
+   await click('inspect',null,'#railBody');
+   if(!await a('via-end',null,'#detail').isVisible())await click('inspect',null,'#railBody');
    for(const pattern of [/从黄金卢恩高台下到水道/,/去低层壶房的箱子/,/爬向头目门拉杆/,/拉动头目门机关/]){
-      await click('via-end',null,'#detail');await check();assert.match(await text('#guidebar'),pattern)
+      await click('via-end',null,'#detail');await check();assert.match(await text(guidance),pattern)
    }
    assert.match(await text('#detail'),/最后一段/);assert.ok(!await a('via-end',null,'#detail').isVisible());
    await picture('boxes-lever');
-   await click('cancel',null,'#guidebar');
+   await click('cancel',null,guidance);
    await follow('调香师的制作笔记',3096);await check();
    assert.match(await text('#dialog'),/通往制作笔记壶房的箱子/);
    assert.doesNotMatch(await text('#dialog'),/爬向头目门拉杆/);

@@ -14,7 +14,14 @@ const sampleName=()=>{
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,130))});
  page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.resourceType())});
  const act=(a,k,root='')=>page.locator(root+' [data-action="'+a+'"]'+(k==null?'':'[data-key="'+k+'"]')).first();
- const click=async(a,k,root)=>act(a,k,root).click({timeout:2400});
+ const click=async(a,k,root)=>{
+   if(a==='nav'&&['route','stats','npc','video'].includes(k)){
+     await act('nav',k==='npc'?'side':'more','#tabs').click();
+     root='#railBody';
+   }
+   if(a==='settings'&&!root){await act('nav','more','#tabs').click();root='#railBody'}
+   await act(a,k,root).click({timeout:2900});
+ };
  const text=sel=>page.locator(sel).innerText(),query=async value=>page.locator('#query').fill(value);
  const picture=async name=>{
   if(privateMode)throw Error('private screenshot blocked');
@@ -27,7 +34,7 @@ const sampleName=()=>{
  try{
    await page.goto(pageUrl);await page.waitForSelector('html[data-loaded=true]',{timeout:5000});
    await picture('guide');await fit('guide');
-   await click('basis');
+   await click('desk-mode');await click('basis',null,'#dialog');
    assert.match(await text('#dialog'),/推荐依据/);assert.match(await text('#dialog'),/这一段怎么走/);
    await fit('basis');await click('close-modal',null,'#dialog');
    await click('settings');assert.equal(await page.locator('#webClick').isChecked(),false);
@@ -39,15 +46,15 @@ const sampleName=()=>{
    await click('via-start','1753|e41','#dialog');assert.match(await text('#guidebar'),/瑟利亚隐藏洞窟/);
    await fit('access');await picture('entry');
    await page.reload();await page.waitForSelector('html[data-loaded=true]');
-   assert.match(await text('#guidebar'),/瑟利亚隐藏洞窟/);await click('via-end',null,'#guidebar');
-   assert.match(await text('#guidebar'),/结晶人的骨灰/);
-   await click('cancel',null,'#guidebar');await click('nav','map');
-   await click('legendary');assert.match(await text('#railBody'),/传说 0 \/ 30/);
+   assert.match(await text('#railBody'),/瑟利亚隐藏洞窟/);await click('via-end',null,'#railBody');
+   assert.match(await text('#railBody'),/结晶人的骨灰/);
+   await click('cancel',null,'#railBody');await click('nav','loot');
+   await click('list',null,'#railBody');await click('legendary');assert.match(await text('#railBody'),/传说 0 \/ 30/);
    await fit('legend');await picture('legend');
    await click('item-open','w:16090000');
    assert.match(await text('#railBody'),/王城变为灰城/);
    await click('item-manual');await click('item-back');assert.match(await text('#railBody'),/传说 1 \/ 30/);
-   await page.reload();await click('legendary');assert.match(await text('#railBody'),/传说 1 \/ 30/);
+   await page.reload();await click('nav','loot');await click('list',null,'#railBody');await click('legendary');assert.match(await text('#railBody'),/传说 1 \/ 30/);
    await page.locator('#itemStatus').selectOption('manual');assert.equal(await page.locator('[data-action=item-open]').count(),1);
    await click('item-open','w:16090000');await click('item-manual');await click('undo');await click('item-back');
    assert.match(await text('#railBody'),/传说 1 \/ 30/);
@@ -75,8 +82,8 @@ const sampleName=()=>{
    assert.match(await text('#detail'),/壶村/);
    await click('follow','751');assert.match(await text('#guidebar'),/参考线从「画家的破屋/);
    await picture('jar');await click('path-fit',null,'#guidebar');await picture('jar-route');
-   await page.reload();await page.waitForSelector('#guidebar [data-action=path-fit]');assert.match(await text('#guidebar'),/画家的破屋/);
-   await click('cancel',null,'#guidebar');
+   await page.reload();await page.waitForSelector('#railBody [data-action=path-fit]');assert.match(await text('#railBody'),/画家的破屋/);
+   await click('cancel',null,'#railBody');
    await query('钩爪护符');await click('inspect',null,'#railBody');assert.match(await text('#detail'),/钩爪护符/);
    await click((await page.locator('#detail [data-action=path-view]').count())?'path-view':'example',null,'#detail');await page.waitForSelector('#projection',{timeout:1500});
    await page.waitForSelector('#projection[data-surface=ready]',{timeout:5500});
@@ -90,10 +97,10 @@ const sampleName=()=>{
    await click('nav','video');await click('v-group','1');await click('video',null,'#railBody');
    assert.ok(await page.locator('#railBody a[href*="bilibili.com"]').count()>0);
    await click('follow-clip');assert.match(await text('#detail'),/钢弩/);await picture('stormveil');
-   await page.reload();await page.waitForSelector('#guidebar',{timeout:1600});
-   assert.ok((await text('#guidebar')).includes('钢弩'));
-   await click('skip-track');assert.match(await text('#guidebar'),/升降机旁房间/);
-   await click('cancel',null,'#guidebar');
+   await page.reload();await page.waitForSelector('#railBody .desk-goal',{timeout:3000});
+   assert.ok((await text('#railBody')).includes('钢弩'));
+   await click('skip-track',null,'#railBody');assert.match(await text('#railBody'),/升降机旁房间/);
+   await click('cancel',null,'#railBody');
    await click('nav','video');await click('v-group','2');await click('video','81','#railBody');
    await page.locator('#railBody .timepins summary').click();
    const turtle=page.locator('#railBody .timepins .tableline').filter({hasText:'大乌龟壳'});
@@ -102,7 +109,7 @@ const sampleName=()=>{
    await click('nav','route');await click('stage',null,'#railBody');assert.ok(await page.locator('#scrim').isVisible());await click('close-modal');
    await click('nav','stats');await click('marked','star');assert.match(await text('#railBody'),/狮子混种/);
    await click('filters');await page.locator('#statusSel').selectOption('done');
-   assert.match(await text('#railBody'),/狮子混种/);await click('reset-filter');await click('nav','map');
+   assert.match(await text('#railBody'),/狮子混种/);await click('reset-filter');await click('nav','explore');
    await click('filters');await page.locator('#statusSel').selectOption('any');
    for(const [scope,amount]of [['all',23316],['spring',62],['limited',1065],['gather',16488]]){
      await page.locator('#sourceSel').selectOption(scope);
@@ -112,21 +119,23 @@ const sampleName=()=>{
    assert.match(await text('#detail'),/采集/);
    const marked=await act('star',null,'#detail').getAttribute('data-key');
    await click('skip',marked);assert.notEqual(await act('star',null,'#detail').getAttribute('data-key'),marked);
-   await click('cancel',null,'#guidebar');await click('nav','map');await click('filters');await click('reset-filter');await click('nav','map');
+   await click('cancel',null,'#guidebar');await click('nav','explore');await click('filters');await click('reset-filter');await click('nav','map');
    console.log('PASS full optional material layers, route fit + reload, time-indexed platinum jump');
    console.log('PASS map, filters, inventory, held markers, undo, NPC chain, video links, stage details and 3D preview');
    for(const w of [1280,930,720,390]){
      await page.setViewportSize({width:w,height:w>=720?720:844});await page.waitForTimeout(250);await fit('width'+w);
      await picture('guide-'+w);
      if(w<720){
-       await click('rail');await page.waitForTimeout(220);assert.ok(await page.locator('#rail.closed').count());
+       assert.ok(await page.locator('#atlas').isVisible());await page.locator('#query').focus();await query('hc');
+      await click('rail');await page.waitForTimeout(220);assert.ok(await page.locator('#rail.closed').count());
        await click('rail');await page.waitForTimeout(220);await query('壶村');await click('inspect','751');await page.waitForTimeout(220);await fit('mobile-detail');await picture('mobile');
      }
    }
    await page.setViewportSize({width:1366,height:768});await click('nav','map');
    console.log('PASS desktop, compact and phone layouts');
-   await click('save');
-   assert.match(await text('#dialog'),/先点“复制路径”，再点“选择 PC 存档”。.*Alt \+ D.*Ctrl \+ V.*回车。.*ER0000\.sl2/);
+   await click('nav','more','#tabs');await click('connect',null,'#railBody');
+   assert.match(await text('#dialog'),/ER0000\.sl2/);
+   assert.match(await text('#dialog'),/地址栏/);
    // Simulate both clipboard outcomes. Never touch the user's clipboard.
    await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copiedShortcut=s}},configurable:true}));
    await click('copy-folder');assert.equal(await page.evaluate(()=>window.copiedShortcut),'%APPDATA%\\EldenRing');
@@ -140,7 +149,7 @@ const sampleName=()=>{
     window.fsCalls=0;
     Object.defineProperty(window,'showOpenFilePicker',{configurable:true,value:async()=>{window.fsCalls++;throw new DOMException('system location','SecurityError')}});
    });
-   await click('save');
+   await click('connect',null,'#railBody');
    // A rejected optional watch must leave the standard read available.
    await page.locator('#dialog details summary').click();await click('watch-save');
    assert.match(await text('#toast'),/选择 PC 存档/);
@@ -151,14 +160,14 @@ const sampleName=()=>{
    assert.equal(await page.evaluate(()=>window.fsCalls),0);
    assert.equal(await selected.element().getAttribute('id'),'file');await selected.setFiles(f);
    console.log('PASS primary import triggers the standard input with filesystem handle calls disabled');
-   await page.waitForFunction(()=>document.querySelector('#sourceButton').textContent.includes('级'),null,{timeout:6000});
+   await page.waitForFunction(()=>document.querySelector('#sourceButton').classList.contains('connected'),null,{timeout:6000});
    if(await page.locator('#scrim').isHidden())await click('save');
    await click('pick-slot','0');await click('nav','stats');await click('legendary');
    assert.ok((await text('#railBody')).includes('已读存档'));
    await page.setInputFiles('#file',{name:'ER0000.sl2',mimeType:'application/octet-stream',buffer:Buffer.alloc(128)});
    assert.match(await text('#toast'),/长度/);
-   assert.ok((await text('#sourceButton')).includes('级'));
-   await click('connect',null,'#railBody');await click('manual');
+   assert.ok((await page.locator('#sourceButton').getAttribute('title')).includes('级'));
+   await click('save');await click('manual');
    assert.ok((await text('#sourceButton')).includes('读取存档'));
    assert.equal(meta.mtimeMs,fs.statSync(f).mtimeMs);
    assert.equal(meta.size,fs.statSync(f).size);

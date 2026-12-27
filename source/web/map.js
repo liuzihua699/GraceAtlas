@@ -19,17 +19,23 @@ class AtlasMap {
   this.frames[3]=[k,0,500-k*(xlo+xhi)/2,0,-k,500+k*(zlo+zhi)/2];this.norm=this.d.nodes.map(n=>this.uv(n.p));
   this.relief=new ReliefMap(this);
   for(const [id,v]of Object.entries(glyphs))this.paths[id]=new Path2D(v);
-  for(const [layer,spec] of this.d.maps.entries()){
-    let img=new Image();this.images.push(img);img.decoding='async';img.onload=()=>this.request();
-    img.onerror=()=>{this.request();if(layer===this.layer&&!this.texture.has(layer))this.notify('imageError',layer)};
-    img.src='QuestTracker/QuestTracker/'+(spec.fallback_image||spec.image);
-  }
+  // Only the active layer needs a fallback. Load the other maps on first
+  // visit instead of decoding three large images on every guide reload.
+  this.ensureImage(0);
   this.touches=new Map();this.setup();
   this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas);this.resize();this.fit();
  }
+ ensureImage(layer){
+  const spec=this.d.maps[layer];if(!spec||this.images[layer]||this.closed)return;
+  const img=this.images[layer]=new Image();img.decoding='async';
+  img.onload=()=>{if(this.layer===layer)this.request()};
+  img.onerror=()=>{this.request();if(layer===this.layer&&!this.texture.has(layer))this.notify('imageError',layer)};
+  img.src='QuestTracker/QuestTracker/'+(spec.fallback_image||spec.image);
+ }
  dispose(){
   if(this.closed)return;
-  this.closed=true;this.observer.disconnect();cancelAnimationFrame(this.raf);
+  this.closed=true;this.observer.disconnect();cancelAnimationFrame(this.raf);clearTimeout(this.idleTimer);
+  for(const image of this.images)if(image){image.onload=image.onerror=null;image.removeAttribute('src')}
   this.relief.dispose();this.texture.dispose();this.badges.clear();
   for(const old of this.high)old?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   this.high=[];this.images=[];this.c.width=this.c.height=1;
@@ -81,7 +87,11 @@ class AtlasMap {
   const full=this.nativeRatio,pixels=this.w*this.h;
   // Work in CSS coordinates throughout. Use a smaller moving buffer only
   // on large displays, then redraw all symbols, tiles and paths at native DPI.
-  this.largeSurface=pixels*full*full>3910000;
+  // The full standalone atlas can fill the entire viewport. Keep the
+  // moving buffer bounded on HiDPI monitors as well as 4K. The idle
+  // frame below always returns to the device's native ratio.
+  const standalone=this.groupSize!=null;
+  this.largeSurface=pixels*full*full>(standalone&&full>1?2350000:3910000);
   this.dpr=this.moving&&this.largeSurface?Math.min(full,Math.max(.5,Math.sqrt(1540000/pixels))):full;
   const width=Math.round(this.w*this.dpr),height=Math.round(this.h*this.dpr);
   if(width===this.c.width&&height===this.c.height)return false;
@@ -116,6 +126,7 @@ class AtlasMap {
   this.request();
  }
  setLayer(i){
+  this.ensureImage(i);
   if(this.layer!==i){this.relief.reset();this.relief.anchor=-1;this.views[this.layer]=[this.x,this.y,this.zoom];this.layer=i;
     [this.x,this.y,this.zoom]=this.views[i]||this.sizes[i];this.notify('layer',i)}
   this.request();
@@ -592,7 +603,15 @@ class AtlasMap {
   // resampling the painted atlas behind it costs most at full 4K resolution.
   if(!this.relief.paint(c))this.backdrop(c);
   this.relief.inset();this.hits=[];this.renderPath(c);
-  const bins=new Map(),sz=zoom<2?72:zoom<4?60:zoom<10?47:zoom<30?39:31;
+  if(this.focusPins?.(this,c)){
+    Pad.onMap(this);
+    this.reportScale(this.hits.length,this.hits[0]?.ids[0]??-1);
+    return;
+  }
+  // Widen spatial bins on a large atlas. No points are discarded: clicking
+  // a group still resolves the complete set of underlying locations.
+  const nominalSize=zoom<2?72:zoom<4?60:zoom<10?47:zoom<30?39:31;
+  const bins=new Map(),sz=this.groupSize?.(nominalSize)??nominalSize;
   const focused=new Set([this.selected,this.target,this.suggest].filter(i=>Number.isInteger(i)&&i>=0));
   const main=this.d.nodes[this.selected]?.travel?this.selected:this.target;
   const pair=this.d.nodes[main]?.travel?.pair;
@@ -630,7 +649,7 @@ class AtlasMap {
   }
   for(const i of focused)consider(i,true);
   if(overview)this.plates(c,bins,local);
-  else AtlasClusters.distribute(bins,w,this.hits);
+  else AtlasClusters.distribute(bins,w,this.hits,this.groupSize&&zoom<6?6:undefined);
   for(const h of this.hits)if(!h.plate)this.marker(c,h);
   for(const h of local.slice().reverse()){this.marker(c,h);this.hits.push(h)}
   const me=this.m.pos,layout=this.labels=new AtlasLabels(w,h,this.mini);
@@ -689,11 +708,15 @@ class AtlasMap {
   this.routeNames(c);
   if(this.relief.active)this.terrainNames(c);
   Pad.onMap(this);
+  this.reportScale(visible+local.length,nearest);
+ }
+ reportScale(visible,nearest){
+  const layer=this.layer;
   let perMeter=this.k*this.frames[layer][0],nominal=72/perMeter;
   const unit=10**Math.floor(Math.log10(nominal));
   const scale=[1,2,5,10].map(a=>a*unit).reduce((a,b)=>Math.abs(nominal-a)<Math.abs(nominal-b)?a:b);
   const label=scale>=1000?scale/1000+' 千米':Math.round(scale*10)/10+' 米';
-  const info={terrain:this.relief.status,visible:visible+local.length,nearest,scale:Math.round(scale*perMeter),label,zoom:this.zoom,high:this.crisp,level:this.crisp?this.texture.level:-1,layer};
+  const info={terrain:this.relief.status,visible,nearest,scale:Math.round(scale*perMeter),label,zoom:this.zoom,high:this.crisp,level:this.crisp?this.texture.level:-1,layer};
   const key=JSON.stringify(info);if(key!==this.report){this.report=key;this.notify('report',info)}
  }
 }

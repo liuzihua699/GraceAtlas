@@ -23,6 +23,7 @@ function back(){
  if(!$('detail').hidden||!$('filters').hidden||!$('group').hidden){hideSide();redraw();return}
  if(term){clearSearch();$('query').blur();redraw();return}
  if(atlas.preview!=null){atlas.preview=null;atlas.path=null;redraw();return}
+ if(desk?.back())return;
  if(tab==='items'&&selItem)return itemsAction('item-back','');
  if(tab==='items')return tabTo('map');
  if(npc){npc='';stepView=-1;redraw();return}
@@ -44,7 +45,7 @@ function showVideo(i){
 }
 function resetFilters(){filter={source:'guide',states:'todo',area:'',site:'',section:'',kinds:[],cat:[],symbol:'',favorites:false};limits.list=45}
 function navigateAction(a,k){
- if(gamePanel?.action(a,k))return;
+ if(gamePanel?.action(a,k)||desk?.action(a,k))return;
  const i=Number(k);
  if(a==='items'||a==='legendary'||a.startsWith('item-'))return itemsAction(a,k);
  if(['nav','inspect','npc','video','home'].includes(a))hideModal();

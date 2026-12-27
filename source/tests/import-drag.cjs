@@ -34,7 +34,7 @@ const inject=()=>{
       atlas.preview=0;atlas.path={preview:true};atlas.via={};
       const job=readBuffer(original,meta);slotSelect(1);
       if(model.pos||model.precise||atlas.preview!=null||atlas.via||atlas.path||!positionNotice().includes('候王礼拜堂'))return false;
-      if(!makeHome().includes('进度已读取'))return false;
+      if(!$('railBody').textContent.includes('无精确位置'))return false;
       saveDialog();if(!$('dialog').textContent.includes('暂无坐标'))return false;hideModal();
       const chosen=keyFor(sample);
       if(!await job||chosen!==keyFor(sample)||sample.slot!==other.slot)return false;
@@ -120,7 +120,9 @@ const inject=()=>{
    const f=fixture(),stat=fs.statSync(f);
    await p.goto(pathToFileURL(path.resolve(copy)).toString());
    await p.waitForFunction(()=>window.measure!=null,null,{timeout:7500});
-   await p.setInputFiles('#file',f);
+   const choice=p.waitForEvent('filechooser');
+   await p.locator('#sourceButton').click();
+   await (await choice).setFiles(f);
    await p.waitForFunction(()=>window.measure.ready(),null,{timeout:8000});
    const mark=await p.evaluate(()=>measure.measure(false));
    const host=await p.evaluate(()=>measure.measure(true));

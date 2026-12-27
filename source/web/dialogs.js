@@ -14,6 +14,7 @@ function hideModal(){
  if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;Pad.refresh();
 }
 function saveDialog(){
+ if(desk)return desk.saves();
  const live=game;
  const msg=live?(signal.ready?'读自本次离线游戏。切换角色后自动更新。':'等待本次离线角色载入，连接后自动识别存档槽。'):native?(fileInfo.name&&!fileInfo.auto?'已选用指定文件。需要跟随最新的标准存档时，可在下方恢复自动选择。':'自动查找最近更新的标准存档。可手动更换为 .co2 或备份。'):'直接选择 ER0000.sl2，或把文件拖到页面上。只在本机读取。';
  let html='<p class="mb">'+esc(msg)+'</p>';
@@ -43,6 +44,7 @@ function saveDialog(){
  modal('存档与角色',html);
 }
 function helpDialog(){
+ if(desk)return desk.help();
  modal('行旅手册',
  '<p>从左侧选择要走的路线。地图上带数字的是重叠目标，点击展开。可以搜索中文、拼音和首字母。点人物头像查看完整对话顺序。</p>'+
  titlebar(line('route','查看三维导航'))+
