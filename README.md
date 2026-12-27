@@ -21,8 +21,8 @@ python -B -X utf8 source/tests/source_check.py
 使用 Windows x64、.NET 10 SDK 和 WebView2。默认配置分别查找 `atlas-bin` 与 `game-bin` 下的宿主，两者由同一份源码生成。以下命令只编译到工作目录。
 
 ```powershell
-dotnet restore source/host/GraceAtlas.csproj --locked-mode
-dotnet publish source/host/GraceAtlas.csproj -c Release --no-restore --self-contained false -o work/publish
+dotnet restore source/host/GraceAtlas.csproj -r win-x64 --locked-mode
+dotnet publish source/host/GraceAtlas.csproj -r win-x64 -c Release --no-restore --self-contained false -o work/publish
 ```
 
 宿主对接的是单人离线配置。三个[启动模板](launch)部署到本目录的上一级，和 `GraceAtlas`、`me3`、`QuestTracker` 并排放置。单独加载地面标记 DLL 无法启动推荐和寻路。请保留其他模组的配置。
