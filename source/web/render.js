@@ -70,7 +70,7 @@ function renderBottom(){
 }
 function renderScale(info){
  if(!info)return;
- const tip=info.terrain?'地形参考 · '+info.terrain:info.layer===3?'室内相对位置':info.high?'高清地图':game?(Pad.enabled()?'手柄操作中':'F6 返回游戏'):'滚轮缩放 · 拖动平移';
+ const tip=info.terrain?(desk&&info.layer!==3?'楼层标记 · ':'地形参考 · ')+info.terrain:info.layer===3?'室内相对位置':info.high?'高清地图':game?(Pad.enabled()?'手柄操作中':'F6 返回游戏'):'滚轮缩放 · 拖动平移';
  fill('keyline','<span>'+tip+'　 /　视野内 '+info.visible.toLocaleString('zh-CN')+' 项</span><span class="scale" style="--w:'+info.scale+'px">'+info.label+'</span>');
 }
 function layerUI(){
@@ -121,9 +121,9 @@ function redraw(){
 function initPage(){
  prefs=sanitize(getLocal(keyFor(sample),{}));buildModel();
  fill('magnifier',icon('search',18));
- fill('tools','<div class="panel">'+button('relief',icon('relief',21),'','','地形与楼层')+'</div><div class="panel">'+button('zoom-in',icon('plus',18),'','','放大地图')+button('zoom-out',icon('minus',18),'','','缩小地图')+'</div>'+
+ fill('tools','<div class="panel">'+button('relief',icon('relief',21),'','',desk?'楼层标记':'地形与楼层')+'</div><div class="panel">'+button('zoom-in',icon('plus',18),'','','放大地图')+button('zoom-out',icon('minus',18),'','','缩小地图')+'</div>'+
   '<div class="panel">'+button('locate',icon('axis',20),'','','定位到我或当前目标')+button('fit',icon('focus',18),'','','查看全图')+'</div>');
- atlas=new AtlasMap($('atlas'),index,mapEvent);
+ atlas=new AtlasMap($('atlas'),index,mapEvent,{keepMaps:!!desk});
  gamePanel?.mount();desk?.mount();
  // Back/forward cache restores the same page. Release resources only on a real exit.
  window.addEventListener('pagehide',e=>{

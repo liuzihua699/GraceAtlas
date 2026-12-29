@@ -322,7 +322,7 @@ const Pad=(()=>{
     ...(undo?[['undo','reload','撤回上次操作']]:[]),
     ...(i>=0?[['favorite','star',prefs.stars[N[i].id]?'取消收藏':'收藏当前目标']]:[]),
     ['favorites','star','查看收藏'],['items','book','物品图鉴'],['legendary','chest','传说物品'],['trophies','flag','白金攻略'],['smith','sword','武器强化'],['bells','gem','强化铃珠'],['current-space','relief','本地清单'],['sites','map','地点总览'],['example','route','三维路线示例'],['settings','gear','导航设置'],['pad-config','gear','手柄设置'],
-    ['hud','flag',options.hud?'隐藏小提示窗':'显示小提示窗'],['save','save','存档与角色'],['help','help','查看手册'],['relief','relief','地形与楼层'],['map-key','pin','地图图例'],
+    ['hud','flag',options.hud?'隐藏小提示窗':'显示小提示窗'],['save','save','存档与角色'],['help','help','查看手册'],['relief','relief',desk?'楼层标记':'地形与楼层'],['map-key','pin','地图图例'],
     ...(game?[['return','back','返回游戏']]:[['theme',daylight()?'moon':'sun',daylight()?'切换至深色主题':'切换至浅色主题']])];
    const menuEntries=desk&&!game&&!allTools?desk.shortcuts(entries):entries;
    const hero=current>=0?'正在引导　'+N[current].name:next?'下一步　'+N[next.index].name:'自由探索';

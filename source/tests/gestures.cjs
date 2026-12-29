@@ -43,7 +43,7 @@ const hooks=()=>{
      const phase=t=>meters.tags.findLast(q=>q.t<=t)?.label||'start';
      const slow=meters.ticks.slice(1).map((v,j)=>[phase(meters.ticks[j]),+(v-meters.ticks[j]).toFixed(1)]).filter(s=>s[1]>36);
      return {slow,work:meters.work.map(([k,t,d])=>[phase(t),k,d]).slice(0,15),long:meters.long.map(([t,d])=>[phase(t),d]),frames:dt.length,p95:dt[Math.floor(dt.length*.95)],worst:dt.at(-1),over50:dt.filter(x=>x>50).length,
-       events:meters.byType,pending:a.touches.size,selected,touches:!!a.start,ground:a.relief.active,actualDpr:a.dpr,screenDpr:devicePixelRatio};
+       events:meters.byType,pending:a.touches.size,selected,touches:!!a.start,ground:a.relief.active,original:a.crisp&&a.texture.level===0&&!a.relief.raster.worker,actualDpr:a.dpr,screenDpr:devicePixelRatio};
    }
  };
 };
@@ -111,7 +111,7 @@ const hooks=()=>{
    fs.writeFileSync('work/gesture-'+name+'.json',JSON.stringify(summary));
    assert.deepEqual(errors,[]);
    assert.ok(summary.frames>=50&&summary.events.wheel>=10&&summary.events.pointermove>=70);
-   assert.ok(!summary.pending&&!summary.touches&&summary.selected<0&&summary.ground);
+   assert.ok(!summary.pending&&!summary.touches&&summary.selected<0&&!summary.ground&&summary.original);
    assert.ok(summary.actualDpr===summary.screenDpr);
    if(name!=='before'){
      assert.ok(Math.abs(pinchZoom-44)<.15,'pinch ratio');

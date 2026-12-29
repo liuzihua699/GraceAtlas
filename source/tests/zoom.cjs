@@ -86,7 +86,7 @@ const inject=()=>{
       let done=0;const until=moved+3400;
       do{
         await tick();
-        if(a.c.dataset.terrain==='ready'&&!a.moving)done=performance.now();
+        if(!a.moving&&!a.raf&&a.c.dataset.terrain==='off'&&a.crisp&&a.texture.level===0)done=performance.now();
       }while(!done&&performance.now()<until);
       const tail=[];let last=performance.now();
       for(let n=0;n<8;n++){await tick();const stamp=performance.now();tail.push(Math.round(stamp-last));last=stamp}
@@ -100,7 +100,7 @@ const inject=()=>{
         const t=out.map(s=>s[key]||0).sort((a,b)=>a-b);
         stats[key]=[.5,.95,1].map(q=>+t[Math.ceil(t.length*q)-1].toFixed(1));
       }
-      return {kind,id,source,stats,beginPixels,fullPixels,large:a.largeSurface,tail,jobs:draws.filter(d=>d.start>=out[0].start).map(d=>[Math.round(d.start-moved),Math.round(d.end-d.start),d.n,d.wait,d.moving]),settled:done?Math.round(done-moved):-1,worker:!!a.relief.raster?.worker,wall:Math.round(moved-out[0].start),start,end:+a.zoom.toFixed(2),terrain:a.relief.active,
+      return {kind,id,source,stats,beginPixels,fullPixels,large:a.largeSurface,tail,jobs:draws.filter(d=>d.start>=out[0].start).map(d=>[Math.round(d.start-moved),Math.round(d.end-d.start),d.n,d.wait,d.moving]),settled:done?Math.round(done-moved):-1,worker:!!a.relief.raster?.worker,wall:Math.round(moved-out[0].start),start,end:+a.zoom.toFixed(2),terrain:a.relief.active,texture:a.texture.level,
        scale:+a.k.toFixed(2),loaded:a.relief.memo.size,waiting:a.relief.pending,errors:a.relief.failed.size,frames:out.reduce((n,r)=>n+r.frames,0),
        stall:out.filter(r=>r.dt>50).length,details:out};
     };
@@ -112,13 +112,16 @@ const inject=()=>{
     results.push(v);
     fs.writeFileSync(report,JSON.stringify(results));
     const {stats:s}=v;
-    console.log(v.kind,v.id,v.start,v.end,'dt',s.dt.join('/'),'draw',s.draw.join('/'),'paint',s.paint.join('/'),'bkg',s.backdrop.join('/'),'maxdot',s.dots.at(-1),'stall',v.stall,'of',v.details.length,'end',v.terrain,v.waiting,'ready',v.settled,'ms','worker',v.worker);
+    console.log(v.kind,v.id,v.start,v.end,'dt',s.dt.join('/'),'draw',s.draw.join('/'),'paint',s.paint.join('/'),'bkg',s.backdrop.join('/'),'maxdot',s.dots.at(-1),'stall',v.stall,'of',v.details.length,'image level',v.texture,v.waiting,'ready',v.settled,'ms','worker',v.worker);
     assert.equal(v.errors,0);
-    assert.equal(v.worker,true);assert.ok(v.settled>0&&v.settled<3400,'high detail did not settle');
-    assert.ok(v.terrain,'close terrain missing at end');
+    assert.equal(v.worker,false);assert.equal(v.jobs.length,0);assert.ok(v.settled>0&&v.settled<3400,'high detail did not settle');
+    assert.equal(v.terrain,false,'contours replaced original map');
+    assert.equal(v.texture,0,'full resolution map tiles missing');
+    assert.equal(v.waiting,0);
+    assert.ok(v.details.some(f=>f.tilesN>0),'background disappeared during movement');
     if(v.kind!=='drag')assert.ok(v.end>=v.start*3.1,'zoom did not move');
    }
    assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
-   console.log('PASS zoom input and settled detailed terrain',dpr);
+   console.log('PASS zoom input and native full-resolution world map',dpr);
  }finally{await b.close()}
 })().catch(e=>{console.error(e.stack?.slice(0,550));process.exitCode=1});

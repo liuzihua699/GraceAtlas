@@ -58,7 +58,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    for(const section of ['route','npc','video','stats']){await action('nav',section==='npc'?'side':'more','#tabs');await action('nav',section,'#railBody');await inspect('dawn-'+section,false)}
    await action('nav','map');await p.locator('#query').fill('钩爪护符');
    await action('inspect',535,'#railBody');await action('ground-view',535,'#detail');
-   await p.waitForFunction(()=>document.querySelector('#keyline').innerText.includes('史东薇尔')&&document.getElementById('atlas').dataset.terrain==='ready');
+   await p.waitForFunction(()=>document.querySelector('#keyline').innerText.includes('高清地图')&&document.getElementById('atlas').dataset.terrain==='off');
    await inspect('dawn-castle');
    await action('path-view',null,'#detail');
    await p.waitForSelector('#projection[data-surface=ready]',{timeout:7000});
@@ -80,6 +80,6 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    assert.equal(net.length,0);assert.deepEqual(errors,[]);
    assert.ok(reports.every(([,r])=>!r.conflicts.length),'header overflow');
    assert.ok(reports.every(([,r])=>!r.issues.length),'low contrast');
-   console.log('PASS light, dark, persistence, mobile controls, 19 widths, readable text, floor repaint and zero network requests');
+   console.log('PASS light, dark, persistence, mobile controls, 19 widths, readable text, original map and 3D preview and zero network requests');
  }finally{await b.close()}
 })().catch(e=>{console.error(String(e).slice(0,400));process.exitCode=1});

@@ -129,19 +129,19 @@ def main():
         run=['dotnet','work/isolated/engine/WitcherGuide/app/atlas-bin/GraceAtlas.dll','--test-precompute',args[0]]
         budget=892
     elif what=='panel':
-        if len(args)!=1 or args[0] not in ('gamepad','front','pad-web','game-ui','supplies','browser','terrain','theme','zoom'):raise ValueError()
+        if len(args)!=1 or args[0] not in ('gamepad','front','pad-web','game-ui','supplies','browser','terrain','theme','zoom','gestures','map-revisit'):raise ValueError()
         if args[0]=='game-ui':
             run=['dotnet','engine/WitcherGuide/app/game-bin/GraceAtlas.dll','--test-game-ui']
         elif args[0] in ('front','supplies'):
             run=['node','source/tests/front.cjs','--map'if args[0]=='front'else'--supplies']
         else:run=['node','source/tests/'+args[0]+'.cjs']
-        budget={'browser':2670,'terrain':1900,'theme':1930,'zoom':2330,'front':1830,'supplies':1830}.get(args[0],1610)
+        budget={'browser':2670,'terrain':1900,'theme':1930,'zoom':2330,'gestures':2400,'map-revisit':2320,'front':1830,'supplies':1830}.get(args[0],1610)
     elif what=='ui':
-        if len(args)!=1 or args[0] not in ('browser','gamepad','terrain','pad-web','front','theme','zoom','preparation','import-drag','reloads','arrivals','room-ui','locks-ui','stages-ui','resumed-ui','rides-ui','stands-ui','live-zoom','gestures','map-revisit','video-ui','ingame-view','ingame-pad','ingame-layout','ingame-trail','ingame-map','ingame-menus','ingame-journey','guide-simple','guide-actions','guide-pad','guide-layout'):raise ValueError()
+        if len(args)!=1 or args[0] not in ('browser','gamepad','terrain','pad-web','front','theme','zoom','preparation','import-drag','reloads','arrivals','room-ui','locks-ui','stages-ui','resumed-ui','rides-ui','stands-ui','live-zoom','gestures','map-revisit','video-ui','ingame-view','ingame-pad','ingame-layout','ingame-trail','ingame-map','ingame-menus','ingame-journey','guide-simple','guide-actions','guide-pad','guide-layout','guide-map'):raise ValueError()
         run=['node','source/tests/'+args[0]+'.cjs']
         # Rapid page reloads temporarily keep both the outgoing and incoming
         # renderer alive. Give those two tests the same cap as the browser suite.
-        budget={'browser':2670,'reloads':2670,'preparation':2670,'theme':1930,'zoom':2330,'import-drag':2380,'stands-ui':2290,'gestures':2400,'map-revisit':2320,'video-ui':2050,'ingame-view':2160,'ingame-pad':2340,'ingame-layout':2420,'ingame-trail':2240,'ingame-map':2480,'ingame-menus':2140,'ingame-journey':2210,'guide-simple':2300,'guide-actions':2490,'guide-pad':2270,'guide-layout':2530}.get(args[0],1900)
+        budget={'browser':2670,'reloads':2670,'preparation':2670,'theme':1930,'zoom':2330,'import-drag':2380,'stands-ui':2290,'gestures':2400,'map-revisit':2320,'video-ui':2050,'ingame-view':2160,'ingame-pad':2340,'ingame-layout':2420,'ingame-trail':2240,'ingame-map':2480,'ingame-menus':2140,'ingame-journey':2210,'guide-simple':2300,'guide-actions':2490,'guide-pad':2270,'guide-layout':2530,'guide-map':2250}.get(args[0],1900)
     elif what in ('network','vicinity','mobility','thresholds','springs'):
         if args:raise ValueError()
         args=[what]

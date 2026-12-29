@@ -23,6 +23,7 @@ function createDesk(){
   controls.innerHTML=ib('desk-center','focus','回到目标')+ib('desk-zoom','plus','放大地图','in')+ib('desk-zoom','minus','缩小地图','out');
   document.querySelector('.field').append(controls);
   atlas.focusPins=focusPins;
+  atlas.zoomPin=()=>selected>=0?model.pin(selected):quiet?aim:null;
   atlas.groupSize=base=>{
    const {w,h,zoom:z}=atlas;
    const span=Math.min(w/8.5,h/5,235);
@@ -309,8 +310,8 @@ function createDesk(){
   m.zoom=Math.min(m.relief.limit(),zoom);
   m.x=x-(touchLayout()?0:m.w*.045)/m.k;m.y=y;m.clamp();m.request();
  }
- // Keep the overview legible without thousands of category markers. At
- // terrain scale the normal renderer takes over, including floor labels.
+ // Keep only the destination and player marker in the guide. At
+ // Roundtable Hold the separate indoor plan has its own floor labels.
  function focusPins(m,c){
   if(!quiet||openPane()||m.relief.active||m.path&&pin===tracked())return false;
   const screen=p=>p?.[0]===m.layer?m.screen(m.uv(p)):null;
@@ -375,7 +376,13 @@ function createDesk(){
     if(Object.hasOwn(modes,k)){prefs.mode=k;savePrefs();home()}
     return true;
    case 'desk-center':center(true);return true;
-   case 'desk-zoom':atlas.scale(k==='in'?1.5:1/1.5);return true;
+   case 'desk-zoom':atlas.stepZoom(k==='in'?1.5:1/1.5);return true;
+   case 'ground-view':
+    if(!touchLayout()||selected<0||$('detail').hidden)return false;
+    // A phone's full-height detail card would cover the enlarged map.
+    // Keep the selected pin and switch to the unobstructed map.
+    hideModal();show('detail',false);clearSearch();lastExploration=null;
+    tab='explore';toggleRail(false);redraw();closerGround(true);return true;
    case 'desk-walk':{
     const p=atlas.path;
     if(i!==tracked()||p?.reference!==i||!p.record)return true;

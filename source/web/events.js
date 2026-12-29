@@ -209,12 +209,12 @@ function navigateAction(a,k){
  case 'skip-track':skipTracked();break;
  case 'follow-plan':followPlan();break;
  case 'prev':case 'next':stepTarget(a==='prev'?-1:1);break;
- case 'zoom-in':atlas.scale(1.48);break;
- case 'zoom-out':atlas.scale(1/1.48);break;
+ case 'zoom-in':atlas.stepZoom(1.48);break;
+ case 'zoom-out':atlas.stepZoom(1/1.48);break;
  case 'fit':atlas.fit();break;
  case 'relief':reliefDialog();break;
  case 'regional':atlas.relief.reset();atlas.zoom=2.7;atlas.clamp();atlas.request();break;
- case 'ground-mode':atlas.relief.mode=k;put(stateKey+'ground',k);atlas.relief.reset();if(k==='ground')closerGround();atlas.clamp();hideModal();redraw();break;
+ case 'ground-mode':if(atlas.relief.keepMaps)break;atlas.relief.mode=k;put(stateKey+'ground',k);atlas.relief.reset();if(k==='ground')closerGround();atlas.clamp();hideModal();redraw();break;
  case 'ground-view':hideModal();closerGround(true);redraw();break;
  case 'ground-floor':changeFloor(k);break;
  case 'locate':

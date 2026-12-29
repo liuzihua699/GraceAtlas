@@ -1,6 +1,6 @@
 // The three world maps are loaded from the user's existing local map folder.
 class AtlasMap {
- constructor(canvas,index,callback){
+ constructor(canvas,index,callback,{keepMaps=false}={}){
   this.c=canvas;
   // Some drivers reserve several swap surfaces per accelerated canvas.
   // A 4K viewport can exhaust the browser's graphics budget just by zooming.
@@ -17,7 +17,7 @@ class AtlasMap {
   const rx=this.origin.map(n=>n.p[1]),ry=this.origin.map(n=>n.p[2]);
   const xlo=Math.min(...rx),xhi=Math.max(...rx),zlo=Math.min(...ry),zhi=Math.max(...ry),k=810/Math.max(xhi-xlo,zhi-zlo);
   this.frames[3]=[k,0,500-k*(xlo+xhi)/2,0,-k,500+k*(zlo+zhi)/2];this.norm=this.d.nodes.map(n=>this.uv(n.p));
-  this.relief=new ReliefMap(this);
+  this.relief=new ReliefMap(this,keepMaps);
   for(const [id,v]of Object.entries(glyphs))this.paths[id]=new Path2D(v);
   // Only the active layer needs a fallback. Load the other maps on first
   // visit instead of decoding three large images on every guide reload.
@@ -127,7 +127,9 @@ class AtlasMap {
  }
  setLayer(i){
   this.ensureImage(i);
-  if(this.layer!==i){this.relief.reset();this.relief.anchor=-1;this.views[this.layer]=[this.x,this.y,this.zoom];this.layer=i;
+  if(this.layer!==i){
+    this.texture.queue.clear();this.texture.level=-1;this.texture.covered=false;
+    this.relief.reset();this.relief.anchor=-1;this.views[this.layer]=[this.x,this.y,this.zoom];this.layer=i;
     [this.x,this.y,this.zoom]=this.views[i]||this.sizes[i];this.notify('layer',i)}
   this.request();
  }
@@ -139,7 +141,29 @@ class AtlasMap {
  }
  clamp(){
   this.zoom=Math.min(this.relief.limit(),Math.max(.75,this.zoom));
+  // Zooming into the margin of a wide view must not lose the map entirely.
+  if(this.relief.original){
+    const [x0,y0,x1,y1]=this.d.maps[this.layer].image_rect;
+    // Keep margins available for a regional view. As we approach a
+    // close-up, keep the full viewport on the picture, even at a corner.
+    const weight=Math.min(1,Math.max(0,this.zoom/6-1));
+    const mx=weight*Math.min(x1-x0,this.w/this.k)/2;
+    const my=weight*Math.min(y1-y0,this.h/this.k)/2;
+    this.x=Math.max(x0+mx,Math.min(x1-mx,this.x));
+    this.y=Math.max(y0+my,Math.min(y1-my,this.y));
+    return;
+  }
   this.x=Math.min(1100,Math.max(-110,this.x));this.y=Math.min(1100,Math.max(-100,this.y));
+ }
+ // Frame short navigation paths with some recognizable surroundings.
+ // Only automatic fits use this scale. Manual zoom still reaches limit().
+ nativeZoom(){
+  const {image_rect:r}=this.d.maps[this.layer];
+  const width=texturePyramid.layers[this.layer]?.[0]?.[0]||this.images[this.layer]?.naturalWidth||1002;
+  return width/((r[2]-r[0])*this.base);
+ }
+ fitZoom(z){
+  return this.relief.original?Math.min(z,Math.max(2.8,2.2*this.nativeZoom())):z;
  }
  focus(point,z,offset=0){
   if(!point)return;
@@ -167,6 +191,16 @@ class AtlasMap {
     if(dist>.001)z=Math.max(z,Math.min(52,Math.min(this.w*.16,this.h*.18,97)/dist));
   }
   this.focus(p,z,offset);this.relief.anchor=id;
+ }
+ // Buttons and +/- keys keep the selected pin under the same pixel.
+ // Wheel and pinch gestures still use their own pointer coordinates.
+ stepZoom(f){
+  const p=this.zoomPin?.();
+  if(p?.[0]===this.layer){
+    const [x,y]=this.screen(this.uv(p));
+    if(x>=0&&x<this.w&&y>=0&&y<this.h){this.scale(f,x,y);return}
+  }
+  this.scale(f);
  }
  scale(f,x=this.w/2,y=this.h/2,nextX=x,nextY=y){
   this.motion();const k=this.k;this.zoom=Math.max(.75,Math.min(this.relief.limit(),this.zoom*f));
@@ -203,7 +237,7 @@ class AtlasMap {
   if(l===Infinity){this.focusNode(focus,false);return}
   this.x=(l+r)*.5;this.y=(u+d)*.5;
   const minSpan=36*Math.abs(this.frames[this.layer][0]);
-  this.zoom=Math.min(this.w*.72/Math.max(r-l,minSpan),this.h*.61/Math.max(d-u,minSpan))/this.base;
+  this.zoom=this.fitZoom(Math.min(this.w*.72/Math.max(r-l,minSpan),this.h*.61/Math.max(d-u,minSpan))/this.base);
   this.clamp();this.request();
  }
  fitRemainder(detail){
@@ -225,7 +259,7 @@ class AtlasMap {
   const top=this.h>660?Math.min(235,this.h*.29):this.h*.22;
   const bottom=Math.min(164,this.h*.25);
   const minSpan=Math.abs(26*this.frames[p.layer][0]);
-  this.zoom=Math.min((width-2*marginX)/Math.max(x1-x0,minSpan),(this.h-top-bottom)/Math.max(y1-y0,minSpan))/this.base;
+  this.zoom=this.fitZoom(Math.min((width-2*marginX)/Math.max(x1-x0,minSpan),(this.h-top-bottom)/Math.max(y1-y0,minSpan))/this.base);
   this.clamp();
   this.x=(x0+x1)*.5+(this.w-width)*.5/this.k;
   this.y=(y0+y1)*.5+(bottom-top)*.5/this.k;
@@ -237,7 +271,7 @@ class AtlasMap {
   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
   for(const [x,y]of points){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
   this.x=(left+right)/2;this.y=(top+bottom)/2;
-  this.zoom=Math.min(this.w*.68/Math.max(right-left,.2),this.h*.57/Math.max(bottom-top,.2))/this.base;
+  this.zoom=this.fitZoom(Math.min(this.w*.68/Math.max(right-left,.2),this.h*.57/Math.max(bottom-top,.2))/this.base);
   this.clamp();this.request();
  }
  setup(){
@@ -307,8 +341,8 @@ class AtlasMap {
    if(e.key.startsWith('Arrow')){
     this.motion();this.x+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*60/this.k;
     this.y+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*60/this.k;this.clamp();this.request();
-   }else if(e.key==='+'||e.key==='=')this.scale(1.35);
-   else if(e.key==='-')this.scale(.75);
+   }else if(e.key==='+'||e.key==='=')this.stepZoom(1.35);
+   else if(e.key==='-')this.stepZoom(.75);
    else if(e.key==='Home')this.fit();
    else return;
    e.preventDefault();e.stopPropagation();
@@ -423,10 +457,12 @@ class AtlasMap {
     }
     until-=len;
   }
+  const compact=this.relief.original&&this.preview==null&&this.k*this.frames[this.layer][0]<1.6;
   for(const [a,b,action]of this.path.marks){
     if(done?.at>=2&&b<=done.left)continue;
     const color=action==='ladder'||action.startsWith('lift')?'#7fe6c5':'#ff9668';
     stroke(a,b,color,3.4);
+    if(compact)continue;
     const [x,y]=pts[a];if(!has(x,y))continue;
     c.beginPath();c.arc(x,y,4.2,0,Math.PI*2);c.fillStyle=color;c.fill();c.strokeStyle='#122724';c.lineWidth=1.7;c.stroke();
   }
@@ -449,10 +485,15 @@ class AtlasMap {
     dot(0,'起点','#ffdf97',true);
     if(this.preview!=null)dot(p.points.length-1,examples.rows[this.preview].partial?'路段终点':'终点','#a7eacb',true);
   }
-  if(this.k*this.frames[this.layer][0]>.58)
+  const original=this.relief.original&&this.preview==null;
+  const shown=new Set();
+  if(this.k*this.frames[this.layer][0]>(original?1.6:.58))
     for(const [a,b,kind]of p.marks){
-     if(marks.length>9)break;
-     if(Object.hasOwn(acts,kind))dot(a,acts[kind],kind==='ladder'||kind.startsWith('lift')?'#87decc':'#ffb18e');
+     if(marks.length>(original?4:9))break;
+     if(!Object.hasOwn(acts,kind)||original&&shown.has(acts[kind]))continue;
+     const before=marks.length;
+     dot(a,acts[kind],kind==='ladder'||kind.startsWith('lift')?'#87decc':'#ffb18e');
+     if(marks.length>before)shown.add(acts[kind]);
     }
   c.save();
   for(const {ax,ay,w,caption,color,j}of marks){
@@ -629,7 +670,7 @@ class AtlasMap {
     const p=this.m.pin(i);if(!p||p[0]!==layer)return;
     const uv=this.nd(i),[x,y]=this.screen(uv);
     if(x<-25||x>w+25||y<-25||y>h+25)return;
-    if(this.relief.active&&this.relief.isolate&&this.relief.filterPins&&i!==this.target&&i!==this.selected){
+    if(this.relief.focus!=null&&this.relief.isolate&&this.relief.filterPins&&i!==this.target&&i!==this.selected){
       const n=A.pin3(this.d.nodes[i]);
       if(!n.xyz||this.relief.mapKey(n.block)!==this.relief.world||Math.abs(n.xyz[1]-this.relief.focus)>5.5)return;
     }

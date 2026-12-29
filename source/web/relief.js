@@ -5,15 +5,21 @@ const terrainDb=JSON.parse(document.getElementById('atlasRelief').textContent);
 const floorEdges=new Set(terrainDb.edges||[]);
 document.getElementById('atlasRelief').remove();
 class ReliefMap {
- constructor(atlas){
+ constructor(atlas,keepMaps=false){
+   // The standalone guide keeps the original map at every scale. The
+   // separate in-game panel retains its own terrain preferences.
+   this.keepMaps=keepMaps;
    this.a=atlas;this.raster=new TerrainRenderer(atlas);this.overview=new TextureAtlas(()=>atlas.request(),10);this.queue=[];this.needed=new Set();this.pending=0;this.memo=new Map();this.failed=new Set();
    this.byLayer=[[],[],[],[]];this.preview=null;this.active=false;this.world='';this.name='';this.status='';
-   this.mini=getLocal(stateKey+'inset',true)!==false;
+   this.mini=getLocal(stateKey+'inset',!keepMaps)!==false;
    this.filterPins=getLocal(stateKey+'floor-pins',true)!==false;
-   this.mode=getLocal(stateKey+'ground','auto');if(!['auto','art','ground'].includes(this.mode))this.mode='auto';
+   this.mode=keepMaps?'original':getLocal(stateKey+'ground','auto');
+   if(!keepMaps&&!['auto','art','ground'].includes(this.mode))this.mode='auto';
    this.isolate=false;this.shift=0;this.lock='';this.fixed=null;this.pivot=null;this.anchor=-1;
    const warm=()=>{if(!document.hidden&&this.mode!=='art')this.raster.start()};
-   if('requestIdleCallback'in window)window.requestIdleCallback(warm,{timeout:1200});else setTimeout(warm,180);
+   if(!keepMaps){
+     if('requestIdleCallback'in window)window.requestIdleCallback(warm,{timeout:1200});else setTimeout(warm,180);
+   }
    for(const [key,world,l,x,z,x0,z0,x1,z1,y0,y1] of terrainDb.rows){
      const p=atlas.uv([l,x,z]),q=atlas.uv([l,x+x0*.25,z+z1*.25]),r=atlas.uv([l,x+x1*.25,z+z0*.25]);
      this.byLayer[l].push({key,world,x,z,p,q,r,y0,y1});
@@ -28,11 +34,13 @@ class ReliefMap {
    this.names.m11_10_00_00='圆桌厅堂';
  }
  mapKey(v){return v?.startsWith('m60_')||v?.startsWith('m61_')?v.slice(0,3):v}
+ // Roundtable Hold has only an indoor plan, with no world-map image.
+ get original(){return this.keepMaps&&!!this.a.d.maps[this.a.layer]}
  limit(){
    if(!this.a.base)return 170;
    const a=this.a,l=a.layer;
    if(l===3)return Math.max(2,32/(a.base*a.frames[3][0]));
-   if(this.mode==='art'||typeof DecompressionStream==='undefined'){
+   if(!this.original&&(this.mode==='art'||typeof DecompressionStream==='undefined')){
       const map=a.d.maps[l],width=texturePyramid.layers[l]?.[0][0]||a.images[l]?.naturalWidth||1002;
       return Math.max(1.15,width*1.42/(map.image_rect[2]-map.image_rect[0])/a.base);
    }
@@ -40,7 +48,7 @@ class ReliefMap {
  }
  inset(){
    const a=this.a,l=a.layer,img=a.images[l];
-   const showIt=this.mini&&l!==3&&this.active&&(!a.moving||a.mini)&&a.w>=715&&a.h>510&&a.zoom>=5.2&&img?.complete&&img?.naturalWidth;
+   const showIt=this.mini&&l!==3&&(this.active||this.original&&!document.body.classList.contains('quiet'))&&(!a.moving||a.mini)&&a.w>=715&&a.h>510&&a.zoom>=5.2&&img?.complete&&img?.naturalWidth;
    show('overviewBox',!!showIt);
    a.mini=null;
    if(!showIt)return;
@@ -163,13 +171,26 @@ class ReliefMap {
  }
  paint(c){
    const a=this.a,l=a.layer,off=this.mode==='art',unit=a.frames[l][0]*a.k;
+   this.active=false;this.status='';this.focus=null;
+   if(this.original){
+     // Never blend, substitute or request a contour sheet, even for an
+     // interior, an old 'ground' preference or a very short active route.
+     this.queue=[];this.needed.clear();this.raster.skip();
+     if(this.isolate){
+       this.choose();
+       if(this.isolate&&this.pivot){
+         this.focus=this.pivot.floor+this.shift;
+         this.status=this.name+' · 仅附近高度 '+Math.round(this.focus)+' 米'+(this.filterPins?' · 同层标记':'');
+       }
+     }
+     return false;
+   }
    const scale=unit/(l===2?1.5:l===1?.25:l===3?.1:.82);
    // Keep the hand-painted map near native resolution. Use geometry earlier
    // for a selected interior, where the world art only depicts its roof.
    const site=tab==='list'&&filter.site&&!filter.site.startsWith('out/')&&a.zoom>=4&&unit>.38;
    const factor=l<3?a.texture.projectedScale(l,a.d.maps[l]?.image_rect,a.k):0;
    const close=l===3||scale>.82||site||factor>1.17;
-   this.active=false;this.status='';this.focus=null;
    if(!a.m||off||(!close&&this.mode!=='ground')||typeof DecompressionStream==='undefined'){
      this.queue=[];this.needed.clear();this.raster.skip();return;
    }
@@ -204,6 +225,14 @@ class ReliefMap {
 }
 function closerGround(force=false){
  const l=atlas.layer,perMeter=atlas.frames[l][0]*atlas.k;
+ if(atlas.relief.original){
+   // A first close-up should still include the area around the pin.
+   // Additional steps can magnify the full-resolution picture further.
+   if(force&&selected>=0&&model.pin(selected)[0]===l)atlas.focusNode(selected,true,true);
+   atlas.stepZoom(Math.max(1.48,2*atlas.nativeZoom()/atlas.zoom));
+   if(touchLayout())toggleRail(false);
+   return;
+ }
  if(force&&atlas.relief.mode==='art'){atlas.relief.mode='auto';put(stateKey+'ground','auto')}
  if(force&&selected>=0&&model.pin(selected)[0]===l){
    atlas.focusNode(selected,true,true);
@@ -221,7 +250,7 @@ function changeFloor(k){
     if(!g.isolate){g.isolate=true;g.fixed=g.pivot;g.lock=g.world}
     g.shift+=Number(k)||0;
     g.shift=Math.min(500,Math.max(-500,g.shift));
-    closerGround();
+    if(!g.original)closerGround();
  }
  atlas.request();reliefDialog();
 }
@@ -232,9 +261,10 @@ function reliefDialog(){
  const options=g.maps.map(k=>'<option value="'+esc(k)+'" '+(k===g.lock?'selected':'')+'>'+esc(g.names[k]||k)+'</option>').join('');
  const has=id===3||g.maps.length;
  const res=texturePyramid.layers[id]?.[0];
- modal('地形与楼层','<div class="segments">'+[['auto','自动切换'],['art','保留底图'],['ground','地形优先']].map(([k,t])=>button('ground-mode',t,k===g.mode?'active':'',k)).join('')+'</div>'+
-    '<p class="mini mt8">'+(res?layers[id][0]+' · '+res[0]+' × '+res[1]+' 原图分块。':id===1?'地下的全景底图分辨率有限。':'圆桌使用室内坐标。')+'自动模式会在放大时显示地形轮廓。「保留底图」会按原图清晰度限制放大倍数。</p>'+
-    '<label class="check mt8"><input type="checkbox" id="miniLocator" '+(g.mini?'checked':'')+'>在近景显示区域小地图</label>'+
+ const styles=g.keepMaps?'':'<div class="segments">'+[['auto','自动切换'],['art','保留底图'],['ground','地形优先']].map(([k,t])=>button('ground-mode',t,k===g.mode?'active':'',k)).join('')+'</div>'+
+    '<p class="mini mt8">'+(res?layers[id][0]+' · '+res[0]+' × '+res[1]+' 原图分块。':id===1?'地下的全景底图分辨率有限。':'圆桌使用室内坐标。')+'自动模式会在放大时显示地形轮廓。「保留底图」会按原图清晰度限制放大倍数。</p>';
+ modal(g.keepMaps?'楼层标记':'地形与楼层',styles+
+    (id===3?'':'<label class="check mt8"><input type="checkbox" id="miniLocator" '+(g.mini?'checked':'')+'>在近景显示区域小地图</label>')+
     titlebar(line('relief','当前区域'),g.name)+
     (has?'<select id="groundSelect" aria-label="查看哪个区域" class="full"><option value="">自动选择区域</option>'+options+'</select>'+
      '<p class="mt8">高度参考　'+esc(pivot?.label)+'　<span class="gold">'+cur+' 米</span></p>'+
@@ -243,7 +273,7 @@ function reliefDialog(){
      '<p class="mini mt8">保留已选择和正在引导的目标。商店、存档位置和路线的实际高度请看提示。</p>'+
      '<div class="actiongrid">'+button('ground-floor','下移 5 米','soft',-5)+button('ground-floor','上移 5 米','soft',5)+
         button('ground-floor','仅看附近高度',g.isolate?'secondary':'soft',0)+button('ground-floor','恢复所有楼层','soft','reset')+'</div>':
-        tipBox('当前视野里没有地形。先选择一个地图目标，再放大到该位置。'))+
-    tipBox('根据寻路数据绘制。浅色区域表示采样到的地面。重叠、落差、门、陷阱和升降机请结合实际情况判断。')+
-    '<div class="actiongrid">'+button('ground-view',icon('relief')+'查看近景','primary')+button('close-modal','返回','soft')+'</div>');
+        tipBox(g.original?'附近没有可筛选的楼层。先选择一个目标。':'当前视野里没有地形。先选择一个地图目标，再放大到该位置。'))+
+    (g.original?'':tipBox('根据寻路数据绘制。浅色区域表示采样到的地面。重叠、落差、门、陷阱和升降机请结合实际情况判断。'))+
+    '<div class="actiongrid">'+button('ground-view',g.original?icon('plus')+'放大地图':icon('relief')+'查看近景','primary')+button('close-modal','返回','soft')+'</div>');
 }

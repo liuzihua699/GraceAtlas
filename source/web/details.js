@@ -184,7 +184,7 @@ function detailHtml(i){
  if(n.xyz&&(!n.markerOnly||action))html+='<div class="itemnav">'+button(action?'cancel':'follow',icon(action?'pause':'arrow',17)+(action?'停止引导':n.trap?'标出危险位置':n.stop?'只引到机关前的石沿':haltNeedsPassage(i)?'先确认通路，再到附近':n.halt?(game&&n.halt.previewOnly?'换一处采集':game?'地面导航 · 只到附近':'跟随到停步位置'):n.inStorm&&model.inStorm?'查看用针提醒':model.done(i)?'重新前往':n.extraType===5&&n.travel.flag&&model.f[n.travel.flag]===false&&!model.passed(n.travel.pair)?'先解封，再去气流':game&&signal.ready?'3D 地面导航':'在地图上跟随'),action?'secondary full':'primary full',i)+'</div>';
  if(fieldSite(i)&&!via)html+=fieldOption(i);
  if(!via&&!waiting&&!n.markerOnly)html+=((tracked()===i&&prefs.tracking?.chamber)?chamberCard(i,null):chamberLink(i))+passageLink(i)+accessHint(i)+fightLink(i);
- if(n.xyz)html+=button('ground-view',icon('relief',17)+'放大查看地形','soft full mt8',i);
+ if(n.xyz)html+=button('ground-view',desk&&model.pin(i)[0]!==3?icon('plus',17)+'放大地图':icon('relief',17)+'放大查看地形','soft full mt8',i);
  html+=landmarkButton(i);
  const route=cachedPaths.at(i);
  if(cachedPaths.passage(i))html+=afterLink(i);
