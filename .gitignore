@@ -47,6 +47,8 @@
 !/source/content/
 /source/content/*
 !/source/content/*.py
+!/source/content/guide_tiles.cjs
+!/source/content/guide_filter.cjs
 !/source/content/*.routes
 !/source/content/*.txt
 !/source/content/*.tsv

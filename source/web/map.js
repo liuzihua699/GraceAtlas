@@ -9,7 +9,7 @@ class AtlasMap {
   this.ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:this.tiledScreen});this.index=index;this.d=index.d;this.notify=callback;
   this.m=null;this.ids=[];this.paths={};this.layers=[];this.target=-1;this.selected=-1;this.suggest=-1;this.hits=[];this.path=null;
   this.layer=0;this.zoom=1;this.x=this.y=500;this.views=[];this.images=[];this.high=[];this.report='';this.loading=new Set();
-  this.badges=new Map();this.texture=new TextureAtlas(()=>this.request());this.crisp=false;this.mini=null;
+  this.badges=new Map();this.texture=new TextureAtlas(()=>this.refining?this.rest():this.request());this.crisp=false;this.mini=null;
   this.sizes=[[502,492,1.16],[501,515,1.2],[502,512,1.2],[500,500,.96]];
   this.frames=[...this.d.maps.map(a=>a.from_world),[6.45,0,2480,0,-6.45,-1445]];
   this.norm=this.d.nodes.map(n=>this.uv(n.p));
@@ -29,8 +29,14 @@ class AtlasMap {
   const spec=this.d.maps[layer];if(!spec||this.images[layer]||this.closed)return;
   const img=this.images[layer]=new Image();img.decoding='async';
   img.onload=()=>{if(this.layer===layer)this.request()};
-  img.onerror=()=>{this.request();if(layer===this.layer&&!this.texture.has(layer))this.notify('imageError',layer)};
-  img.src='QuestTracker/QuestTracker/'+(spec.fallback_image||spec.image);
+  const guide=this.texture.source(layer)?.directory;
+  const fallback=()=>{img.guide=false;img.src='QuestTracker/QuestTracker/'+(spec.fallback_image||spec.image)};
+  img.onerror=()=>{
+    if(img.guide){fallback();return}
+    this.request();if(layer===this.layer&&!this.texture.has(layer))this.notify('imageError',layer)
+  };
+  if(guide){img.guide=true;img.src='GraceAtlas/tiles/'+guide+'/'+layer+'/overview.webp'}
+  else fallback();
  }
  dispose(){
   if(this.closed)return;
@@ -76,10 +82,15 @@ class AtlasMap {
  screen(u){return [(u[0]-this.x)*this.k+this.w/2,(u[1]-this.y)*this.k+this.h/2]}
  nd(i){const n=this.d.nodes[i];return n?.places?this.uv(this.m.pin(i)):this.norm[i]}
  get k(){return this.base*this.zoom}
- resize(){
+ measure(){
   const rect=this.c.getBoundingClientRect(),dpr=Math.min(3.5,window.devicePixelRatio||1);
+  if(this.refining)this.rest();
   this.dragOrigin=rect;
   this.nativeRatio=dpr;this.w=Math.max(1,rect.width);this.h=Math.max(1,rect.height);this.base=Math.max(.01,Math.min(this.w/.96,this.h)/1000);
+  if(this.relief.original)this.clamp();
+ }
+ resize(){
+  this.measure();
   if(this.matchPixels()&&this.m){this.draw();return}
   this.request();
  }
@@ -99,9 +110,19 @@ class AtlasMap {
   if(height!==this.c.height)this.c.height=height;
   return true;
  }
+ rest(){
+  clearTimeout(this.idleTimer);
+  this.refining=this.moving=false;this.request();
+ }
  motion(){
-  this.moving=true;clearTimeout(this.idleTimer);
-  this.idleTimer=setTimeout(()=>{this.moving=false;this.request()},114);
+  this.moving=true;this.refining=false;clearTimeout(this.idleTimer);
+  this.idleTimer=setTimeout(()=>{
+    if(this.relief.original&&this.texture.prepare(this,this.mapRect())){
+      this.refining=true;
+      // A suspended decode must not strand the lower-resolution buffer.
+      this.idleTimer=setTimeout(()=>this.rest(),480);
+    }else this.rest();
+  },114);
  }
  request(){if(!this.closed&&!this.raf)this.raf=requestAnimationFrame(()=>{this.raf=0;this.draw()})}
  set(model,ids,t,s,u){
@@ -128,9 +149,12 @@ class AtlasMap {
  setLayer(i){
   this.ensureImage(i);
   if(this.layer!==i){
+    if(this.refining)this.rest();
     this.texture.queue.clear();this.texture.level=-1;this.texture.covered=false;
     this.relief.reset();this.relief.anchor=-1;this.views[this.layer]=[this.x,this.y,this.zoom];this.layer=i;
-    [this.x,this.y,this.zoom]=this.views[i]||this.sizes[i];this.notify('layer',i)}
+    [this.x,this.y,this.zoom]=this.views[i]||this.sizes[i];
+    if(this.relief.original)this.clamp();
+    this.notify('layer',i)}
   this.request();
  }
  fit(){
@@ -143,10 +167,11 @@ class AtlasMap {
   this.zoom=Math.min(this.relief.limit(),Math.max(.75,this.zoom));
   // Zooming into the margin of a wide view must not lose the map entirely.
   if(this.relief.original){
-    const [x0,y0,x1,y1]=this.d.maps[this.layer].image_rect;
+    const [x0,y0,x1,y1]=this.mapRect();
     // Keep margins available for a regional view. As we approach a
     // close-up, keep the full viewport on the picture, even at a corner.
-    const weight=Math.min(1,Math.max(0,this.zoom/6-1));
+    const span=Math.min(6,this.relief.limit()*.5);
+    const weight=Math.min(1,Math.max(0,this.zoom/span-1));
     const mx=weight*Math.min(x1-x0,this.w/this.k)/2;
     const my=weight*Math.min(y1-y0,this.h/this.k)/2;
     this.x=Math.max(x0+mx,Math.min(x1-mx,this.x));
@@ -155,20 +180,36 @@ class AtlasMap {
   }
   this.x=Math.min(1100,Math.max(-110,this.x));this.y=Math.min(1100,Math.max(-100,this.y));
  }
- // Frame short navigation paths with some recognizable surroundings.
- // Only automatic fits use this scale. Manual zoom still reaches limit().
- nativeZoom(){
-  const {image_rect:r}=this.d.maps[this.layer];
-  const width=texturePyramid.layers[this.layer]?.[0]?.[0]||this.images[this.layer]?.naturalWidth||1002;
-  return width/((r[2]-r[0])*this.base);
+ // Registered extent of the active sheet. The older DDS and screenshot
+ // crops are different, so never apply a guide rectangle to either one.
+ previewRect(l=this.layer){
+  const m=this.d.maps[l];
+  if(this.high[l])return m.image_rect;
+  if(this.images[l]?.guide)return texturePyramid.guide.rects[l];
+  return m.fallback_rect||m.image_rect;
  }
+ mapRect(l=this.layer){
+  const s=this.texture.source(l);
+  return s?(s.rects?.[l]||this.d.maps[l].image_rect):this.previewRect(l);
+ }
+ pixelZoom(native=false){
+  const l=this.layer,s=this.texture.source(l),img=this.high[l]||this.images[l];
+  const dims=s?(native?s.layers[l][s.native||0]:this.texture.finest(l,s)):null;
+  const [w,h]=dims||[img?.naturalWidth||img?.width||1002,img?.naturalHeight||img?.height||942];
+  const [x0,y0,x1,y1]=this.mapRect(l);
+  return Math.min(w/(x1-x0),h/(y1-y0))/(this.base*this.nativeRatio);
+ }
+ nativeZoom(){return this.pixelZoom(true)}
+ atLimit(){return this.zoom>=this.relief.limit()-1e-6}
+ // Keep context around short routes. Explicit zoom can still reach the
+ // two finer sampled levels. The limit itself always uses physical pixels.
  fitZoom(z){
-  return this.relief.original?Math.min(z,Math.max(2.8,2.2*this.nativeZoom())):z;
+  return this.relief.original?Math.min(z,this.relief.limit(),Math.max(2.8,1.55*this.nativeZoom())):z;
  }
  focus(point,z,offset=0){
   if(!point)return;
   this.setLayer(point[0]);const uv=this.uv(point);
-  if(z!=null)this.zoom=z;
+  if(z!=null)this.zoom=this.relief.original?Math.min(this.relief.limit(),Math.max(.75,z)):z;
   this.x=uv[0]+offset/this.k;this.y=uv[1];this.clamp();this.request();
  }
  focusStand(i){
@@ -203,7 +244,11 @@ class AtlasMap {
   this.scale(f);
  }
  scale(f,x=this.w/2,y=this.h/2,nextX=x,nextY=y){
-  this.motion();const k=this.k;this.zoom=Math.max(.75,Math.min(this.relief.limit(),this.zoom*f));
+  const next=Math.max(.75,Math.min(this.relief.limit(),this.zoom*f));
+  // Repeated wheel or held-trigger input at a limit must not restart the
+  // reduced-resolution moving frame. A translating pinch can still pan.
+  if(this.relief.original&&next===this.zoom&&x===nextX&&y===nextY)return;
+  this.motion();const k=this.k;this.zoom=next;
   // The geographic point under the old midpoint follows the new midpoint.
   // A wheel has no translation. A two-finger gesture may pan and zoom together.
   this.x+=(x-this.w/2)/k-(nextX-this.w/2)/this.k;
@@ -362,12 +407,18 @@ class AtlasMap {
  }
  choose(h){
   if(!h){this.notify('clear');return}
-  const {ids}=h;
+  let {ids}=h;
+  // At maximum scale a selected marker can cover another pickup exactly.
+  // The same chooser is reachable by click, touch and the controller.
+  if(this.relief.original&&this.atLimit()){
+    const covered=this.hits.filter(q=>q!==h&&Math.hypot(q.x-h.x,q.y-h.y)<12);
+    if(covered.length)ids=[...new Set([...ids,...covered.flatMap(q=>q.ids)])];
+  }
   if(ids.length===1){this.notify('pin',ids[0]);return}
   if(gamePanel){this.notify('group',ids);return}
   let spread=0;
   for(const i of ids){const [x,y]=this.screen(this.nd(i));spread=Math.max(spread,Math.hypot(x-h.x,y-h.y))}
-  if(!h.plate&&(this.zoom>=this.relief.limit()-.05||this.zoom>=100||spread<5||ids.length<=4)){this.notify('group',ids);return}
+  if(this.atLimit()||!h.plate&&(this.zoom>=100||spread<5||ids.length<=4)){this.notify('group',ids);return}
   this.x+=(h.x-this.w/2)/this.k;this.y+=(h.y-this.h/2)/this.k;this.scale(2.5);
   this.notify('zoomGroup',ids);
  }
@@ -380,7 +431,7 @@ class AtlasMap {
   this.crisp=false;
   if(l<3&&(has||this.texture.has(l))){
    const bounds=rect=>[x+rect[0]*k,y+rect[1]*k,(rect[2]-rect[0])*k,(rect[3]-rect[1])*k];
-   const hd=bounds(a.image_rect),fallback=bounds(this.high[l]?a.image_rect:(a.fallback_rect||a.image_rect));
+   const hd=bounds(this.mapRect(l)),fallback=bounds(this.previewRect(l));
    const [left,top,width,height]=this.texture.has(l)?hd:fallback;
    c.fillStyle='#172824';c.fillRect(0,0,w,h);
    if(left>0||top>0||left+width<w||top+height<h){
@@ -400,7 +451,7 @@ class AtlasMap {
     this.texture.draw(c,this,hd,has?()=>{
      c.save();c.beginPath();c.rect(...hd);c.clip();drawBase();c.restore();
     }:null);
-    this.crisp=this.texture.covered;
+    this.crisp=this.texture.covered&&(!this.relief.original||this.texture.level===this.texture.wanted);
    }
    c.fillStyle=daylight()?'rgba(255,251,220,.026)':'rgba(17,28,28,.122)';c.fillRect(0,0,w,h);
    c.strokeStyle='#b1a077';c.lineWidth=1;c.strokeRect(left,top,width,height);
@@ -633,6 +684,8 @@ class AtlasMap {
  draw(){
   if(this.closed)return;
   if(typeof gamePanel!=='undefined'&&gamePanel?.drawMap(this))return;
+  // Failed levels, a moved window or a changed DPR can reduce the limit.
+  if(this.relief.original&&this.zoom>this.relief.limit())this.clamp();
   this.matchPixels();
   const c=this.ctx,{w,h,dpr,zoom,layer}=this;
   c.setTransform(dpr,0,0,dpr,0,0);
@@ -757,7 +810,7 @@ class AtlasMap {
   const unit=10**Math.floor(Math.log10(nominal));
   const scale=[1,2,5,10].map(a=>a*unit).reduce((a,b)=>Math.abs(nominal-a)<Math.abs(nominal-b)?a:b);
   const label=scale>=1000?scale/1000+' 千米':Math.round(scale*10)/10+' 米';
-  const info={terrain:this.relief.status,visible,nearest,scale:Math.round(scale*perMeter),label,zoom:this.zoom,high:this.crisp,level:this.crisp?this.texture.level:-1,layer};
+  const info={terrain:this.relief.status,visible,nearest,scale:Math.round(scale*perMeter),label,zoom:this.zoom,high:this.crisp,level:this.crisp?this.texture.level:-1,layer,atLimit:this.atLimit(),fallback:this.relief.original&&!!texturePyramid.guide&&!this.texture.source(layer)?.directory};
   const key=JSON.stringify(info);if(key!==this.report){this.report=key;this.notify('report',info)}
  }
 }

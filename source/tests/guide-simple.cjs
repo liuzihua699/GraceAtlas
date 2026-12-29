@@ -8,6 +8,7 @@ async function openGuide(viewport={width:1440,height:900},dpr=1,init=null,probe=
   p.setDefaultTimeout(5200);
   p.on('pageerror',e=>{errors.push(e.message);console.error('PAGE',e.stack?.slice(0,290))});
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('network')});
+  if(probe)await p.addInitScript(require('./observe-tiles.cjs'));
   if(init)await p.addInitScript(init);
   let file=path.resolve('../艾尔登法环·赐福行旅.html');
   if(probe){

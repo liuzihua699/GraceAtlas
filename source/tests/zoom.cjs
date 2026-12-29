@@ -21,6 +21,7 @@ const inject=()=>{
  p.on('pageerror',e=>{errors.push(e.message);console.log('ERROR',e.message,e.stack?.slice(0,170))});
  p.on('request',r=>{if(/^http/.test(r.url()))net.push(r.resourceType())});
  try{
+   await p.addInitScript(require('./observe-tiles.cjs'));
    await p.goto(pathToFileURL(path.resolve(copy)).toString());
    await p.waitForFunction(()=>window.lab?.atlas?.m!=null,null,{timeout:5500});
    await p.waitForTimeout(350);
@@ -38,8 +39,9 @@ const inject=()=>{
     // Count source types without looking at any actual pixels or save data.
     const blit=a.ctx.drawImage;
     a.ctx.drawImage=function(img,...args){
-      if(!metrics||!(img instanceof HTMLImageElement))return blit.call(this,img,...args);
-      const kind=img.naturalWidth>540?'fallback':'tiles',at=performance.now();
+      const url=metrics&&tileSource(img);
+      if(!url)return blit.call(this,img,...args);
+      const kind=url.includes('/tiles/')&&!url.endsWith('/overview.webp')?'tiles':'fallback',at=performance.now();
       const ret=blit.call(this,img,...args);
       metrics[kind]=(metrics[kind]||0)+performance.now()-at;
       metrics[kind+'N']=(metrics[kind+'N']||0)+1;
@@ -62,6 +64,13 @@ const inject=()=>{
       lab.clear();lab.setMode(source);
       a.relief.reset();a.relief.anchor=id;a.focus(a.m.pin(id),start,0);
       await sleep(510);
+      // Distinguish initial local file loading from a regression to the
+      // overview after a complete starting frame has been rendered.
+      const deadline=performance.now()+3400;
+      while(!a.crisp||a.moving||a.raf){
+        if(performance.now()>deadline)throw Error('starting view did not load');
+        await tick();
+      }
       const beginPixels=[a.c.width,a.c.height,a.dpr];
       const r=a.c.getBoundingClientRect(),x=r.left+a.w/2,y=r.top+a.h/2;
       if(kind==='pad'){
@@ -86,7 +95,7 @@ const inject=()=>{
       let done=0;const until=moved+3400;
       do{
         await tick();
-        if(!a.moving&&!a.raf&&a.c.dataset.terrain==='off'&&a.crisp&&a.texture.level===0)done=performance.now();
+        if(!a.moving&&!a.raf&&a.c.dataset.terrain==='off'&&a.crisp&&a.texture.level===a.texture.wanted)done=performance.now();
       }while(!done&&performance.now()<until);
       const tail=[];let last=performance.now();
       for(let n=0;n<8;n++){await tick();const stamp=performance.now();tail.push(Math.round(stamp-last));last=stamp}
@@ -100,7 +109,7 @@ const inject=()=>{
         const t=out.map(s=>s[key]||0).sort((a,b)=>a-b);
         stats[key]=[.5,.95,1].map(q=>+t[Math.ceil(t.length*q)-1].toFixed(1));
       }
-      return {kind,id,source,stats,beginPixels,fullPixels,large:a.largeSurface,tail,jobs:draws.filter(d=>d.start>=out[0].start).map(d=>[Math.round(d.start-moved),Math.round(d.end-d.start),d.n,d.wait,d.moving]),settled:done?Math.round(done-moved):-1,worker:!!a.relief.raster?.worker,wall:Math.round(moved-out[0].start),start,end:+a.zoom.toFixed(2),terrain:a.relief.active,texture:a.texture.level,
+      return {kind,id,source,stats,beginPixels,fullPixels,large:a.largeSurface,tail,jobs:draws.filter(d=>d.start>=out[0].start).map(d=>[Math.round(d.start-moved),Math.round(d.end-d.start),d.n,d.wait,d.moving]),wanted:a.texture.wanted,ratio:a.texture.scale*a.dpr,limit:a.relief.limit(),settled:done?Math.round(done-moved):-1,worker:!!a.relief.raster?.worker,wall:Math.round(moved-out[0].start),start,end:+a.zoom.toFixed(2),terrain:a.relief.active,texture:a.texture.level,
        scale:+a.k.toFixed(2),loaded:a.relief.memo.size,waiting:a.relief.pending,errors:a.relief.failed.size,frames:out.reduce((n,r)=>n+r.frames,0),
        stall:out.filter(r=>r.dt>50).length,details:out};
     };
@@ -116,10 +125,17 @@ const inject=()=>{
     assert.equal(v.errors,0);
     assert.equal(v.worker,false);assert.equal(v.jobs.length,0);assert.ok(v.settled>0&&v.settled<3400,'high detail did not settle');
     assert.equal(v.terrain,false,'contours replaced original map');
-    assert.equal(v.texture,0,'full resolution map tiles missing');
+    assert.equal(v.texture,v.wanted,'wrong map detail level');
+    assert.ok(v.texture>=0&&v.ratio<=1.25001,'oversampled finest tiles');
+    if(v.kind==='wheel'){
+       assert.equal(v.texture,0,'closest layer not loaded');
+       // At a fixed centre, zooming in never needs to expose the overview
+       // after the starting view is loaded, including at a DPI transition.
+       assert.ok(v.details.every(f=>!f.frames||f.tilesN>0&&!f.fallbackN),'overview flash during zoom');
+     }
     assert.equal(v.waiting,0);
     assert.ok(v.details.some(f=>f.tilesN>0),'background disappeared during movement');
-    if(v.kind!=='drag')assert.ok(v.end>=v.start*3.1,'zoom did not move');
+    if(v.kind!=='drag')assert.ok(v.end>=Math.min(v.start*3.1,v.limit-.05),'zoom did not move');
    }
    assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
    console.log('PASS zoom input and native full-resolution world map',dpr);

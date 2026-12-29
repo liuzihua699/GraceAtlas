@@ -25,10 +25,12 @@ async function visit(b,variant){
  p.on('pageerror',e=>faults.push(e.message.slice(0,100)));
  p.on('request',r=>{if(/^https?:/.test(r.url()))faults.push('external '+r.resourceType())});
  try{
+  await p.addInitScript(require('./observe-tiles.cjs'));
   await p.addInitScript(m=>localStorage.setItem('grace-atlas.v2.ground',m),{ordinary:'auto',interrupted:'ground',local:'art'}[variant]);
   if(variant==='local')await p.addInitScript(()=>{
    // Emulate a browser that lacks transferable offscreen images.
    Object.defineProperty(window,'OffscreenCanvas',{value:undefined});
+   Object.defineProperty(window,'createImageBitmap',{value:undefined});
   });
   await p.goto(pathToFileURL(path.resolve(copy)).href);
   await p.waitForSelector('html[data-loaded=true]',{timeout:6800});
@@ -51,7 +53,7 @@ async function visit(b,variant){
    result.worlds=0;result.interiors=0;result.worldFrames=0;
    a.backdrop=function(...args){painted=true;return base.apply(this,args)};
    a.ctx.drawImage=function(image,...args){
-    const file=image.src||'',tile=file.match(/\/tiles\/(\d)\/(\d)\//);
+    const file=tileSource(image),tile=file.match(/\/tiles\/(?:guide-[a-f0-9]+\/)?(\d)\/(\d)\//);
     const png=file.match(/\/(underground|shadow|surface)\.png$/);
     if(tile)lastImage={layer:+tile[1],level:+tile[2]};
     if(png)lastImage={layer:['surface','underground','shadow'].indexOf(png[1]),level:-1};
@@ -88,7 +90,7 @@ async function visit(b,variant){
      const indoor=point[0]===3;
      const ready=()=>indoor?
        !t.pending&&!t.queue.length&&!r.busy&&r.latest&&a.c.dataset.terrain==='ready'&&r.picture?.view.stamp===r.latest.view.stamp:
-       lastImage?.layer===point[0]&&lastImage.level===(point[0]===1?-1:0)&&!t.active&&!r.latest;
+       lastImage?.layer===point[0]&&lastImage.level===a.texture.wanted&&a.crisp&&!t.active&&!r.latest&&a.zoom<=a.relief.limit()+.001;
      while(a.moving||a.raf||!ready()){
        if(performance.now()-ended>4600)throw Error('map did not settle '+[variant,pass,i,a.layer,t.world,t.failed.size,t.pending,t.queue.length,r.errors.size,a.c.dataset.terrain].join(' '));
        await tick();

@@ -70,8 +70,17 @@ function renderBottom(){
 }
 function renderScale(info){
  if(!info)return;
- const tip=info.terrain?(desk&&info.layer!==3?'楼层标记 · ':'地形参考 · ')+info.terrain:info.layer===3?'室内相对位置':info.high?'高清地图':game?(Pad.enabled()?'手柄操作中':'F6 返回游戏'):'滚轮缩放 · 拖动平移';
- fill('keyline','<span>'+tip+'　 /　视野内 '+info.visible.toLocaleString('zh-CN')+' 项</span><span class="scale" style="--w:'+info.scale+'px">'+info.label+'</span>');
+ if(desk&&renderScale.atLimit!==info.atLimit){
+   renderScale.atLimit=info.atLimit;
+   for(const btn of document.querySelectorAll('[data-action="zoom-in"],[data-action="desk-zoom"][data-key="in"]')){
+     btn.disabled=info.atLimit;
+     btn.title=info.atLimit?'已放到最大比例':'放大地图';
+     btn.setAttribute('aria-label',btn.title);
+   }
+ }
+ const tip=info.terrain?(desk&&info.layer!==3?'楼层标记 · ':'地形参考 · ')+info.terrain:info.layer===3?'室内相对位置':
+   desk?(info.fallback?'备用底图':''):info.high?'高清地图':game?(Pad.enabled()?'手柄操作中':'F6 返回游戏'):'滚轮缩放 · 拖动平移';
+ fill('keyline','<span>'+(tip?tip+'　 /　':'')+'视野内 '+info.visible.toLocaleString('zh-CN')+' 项</span><span class="scale" style="--w:'+info.scale+'px">'+info.label+'</span>');
 }
 function layerUI(){
  fill('layers',layers.map(([t,g],i)=>button('layer',icon(g,15)+t,atlas.layer===i?'active':'',i)).join(''));

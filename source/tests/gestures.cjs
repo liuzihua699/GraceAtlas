@@ -29,7 +29,7 @@ const hooks=()=>{
    reset(){
      tag('reset');
      hideSide();clearSearch();atlas.relief.reset();
-     filter.source='all';filter.states='any';redraw();if(a.ids!==pointGroups.all||pointGroups.all.length!==23316)throw Error('incomplete atlas');a.focus(a.m.pin(535),20);
+     filter.source='all';filter.states='any';redraw();if(a.ids!==pointGroups.all||pointGroups.all.length!==23316)throw Error('incomplete atlas');a.focus(a.m.pin(535),a.relief.limit()/4);
      const r=a.c.getBoundingClientRect();
      return {x:r.left,y:r.top,w:a.w,h:a.h};
    },
@@ -43,7 +43,7 @@ const hooks=()=>{
      const phase=t=>meters.tags.findLast(q=>q.t<=t)?.label||'start';
      const slow=meters.ticks.slice(1).map((v,j)=>[phase(meters.ticks[j]),+(v-meters.ticks[j]).toFixed(1)]).filter(s=>s[1]>36);
      return {slow,work:meters.work.map(([k,t,d])=>[phase(t),k,d]).slice(0,15),long:meters.long.map(([t,d])=>[phase(t),d]),frames:dt.length,p95:dt[Math.floor(dt.length*.95)],worst:dt.at(-1),over50:dt.filter(x=>x>50).length,
-       events:meters.byType,pending:a.touches.size,selected,touches:!!a.start,ground:a.relief.active,original:a.crisp&&a.texture.level===0&&!a.relief.raster.worker,actualDpr:a.dpr,screenDpr:devicePixelRatio};
+       events:meters.byType,pending:a.touches.size,selected,touches:!!a.start,ground:a.relief.active,original:a.crisp&&a.texture.level===a.texture.wanted&&a.texture.level>=0&&!a.relief.raster.worker,actualDpr:a.dpr,screenDpr:devicePixelRatio};
    }
  };
 };
@@ -114,7 +114,7 @@ const hooks=()=>{
    assert.ok(!summary.pending&&!summary.touches&&summary.selected<0&&!summary.ground&&summary.original);
    assert.ok(summary.actualDpr===summary.screenDpr);
    if(name!=='before'){
-     assert.ok(Math.abs(pinchZoom-44)<.15,'pinch ratio');
+     assert.ok(Math.abs(pinchZoom/sx-2.2)<.01,'pinch ratio');
      assert.ok(Object.values(drift).every(x=>x<1.55),'anchor drift');
      console.log('PASS native wheel, anchored mouse drag through zoom, pinch centroid, remaining finger pan, cancel and full DPI');
    }

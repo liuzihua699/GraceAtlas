@@ -40,7 +40,10 @@ class ReliefMap {
    if(!this.a.base)return 170;
    const a=this.a,l=a.layer;
    if(l===3)return Math.max(2,32/(a.base*a.frames[3][0]));
-   if(!this.original&&(this.mode==='art'||typeof DecompressionStream==='undefined')){
+   // Never stretch a detail texel over more than 1.25 physical pixels.
+   // A tiny fallback may still fill the initial overview.
+   if(this.original)return Math.max(1.09,Math.min(170,a.pixelZoom()*1.25));
+   if(this.mode==='art'||typeof DecompressionStream==='undefined'){
       const map=a.d.maps[l],width=texturePyramid.layers[l]?.[0][0]||a.images[l]?.naturalWidth||1002;
       return Math.max(1.15,width*1.42/(map.image_rect[2]-map.image_rect[0])/a.base);
    }
@@ -53,7 +56,7 @@ class ReliefMap {
    a.mini=null;
    if(!showIt)return;
    a.mini=[20,78,178,154];
-   const [x,y,u,v]=a.d.maps[l].fallback_rect||a.d.maps[l].image_rect;
+   const [x,y,u,v]=a.previewRect(l);
    const el=$('overview'),c=el.getContext('2d',{alpha:false}),w=170,h=121,dpr=a.dpr;
    if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){
      el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);
@@ -62,8 +65,8 @@ class ReliefMap {
    c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#253a35';c.fillRect(0,0,w,h);
    const ox=w*.5-a.x*scale,oy=h*.5-a.y*scale;
    c.imageSmoothingQuality=a.moving?'low':'medium';c.drawImage(img,ox+x*scale,oy+y*scale,(u-x)*scale,(v-y)*scale);
-   if(this.overview.has(l)){
-     const [left,top,right,bottom]=a.d.maps[l].image_rect;
+   if(!img.guide&&this.overview.has(l)){
+     const [left,top,right,bottom]=this.overview.source(l).rects?.[l]||a.d.maps[l].image_rect;
      this.overview.draw(c,{w,h,layer:l,dpr,moving:a.moving},[ox+left*scale,oy+top*scale,(right-left)*scale,(bottom-top)*scale]);
    }
    const px=a.w*scale/a.k,pz=a.h*scale/a.k;

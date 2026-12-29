@@ -23,9 +23,10 @@ function createDesk(){
   controls.innerHTML=ib('desk-center','focus','回到目标')+ib('desk-zoom','plus','放大地图','in')+ib('desk-zoom','minus','缩小地图','out');
   document.querySelector('.field').append(controls);
   atlas.focusPins=focusPins;
-  atlas.zoomPin=()=>selected>=0?model.pin(selected):quiet?aim:null;
+  atlas.zoomPin=()=>selected>=0?model.pin(selected):quiet?aim:tracked()>=0?model.pin(tracked()):null;
   atlas.groupSize=base=>{
    const {w,h,zoom:z}=atlas;
+   if(atlas.relief.original&&atlas.atLimit())return 30;
    const span=Math.min(w/8.5,h/5,235);
    return Math.max(base,span/(z<5?1:z<11?1.56:z<24?2.45:4));
   };
@@ -256,6 +257,9 @@ function createDesk(){
   if(quiet!==wasQuiet||newPage||pane)anchor='';
   if(!quiet)priorCamera=null;
   lastView=view;wasQuiet=quiet;
+  // The expanded map fills the old sidebar immediately. Navigation and
+  // wheel events can arrive before the next ResizeObserver delivery.
+  if(exploring!==wasExploring)atlas.measure();
   if(exploring&&!wasExploring&&!pane&&lastExploration){
     const [layer,x,y,z]=lastExploration;
     atlas.setLayer(layer);atlas.x=x;atlas.y=y;atlas.zoom=z;atlas.clamp();

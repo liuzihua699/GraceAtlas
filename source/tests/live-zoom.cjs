@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
 const assert=require('node:assert/strict');
 const inject=()=>{window.lab={atlas,N,data,A,Pad,filter,hideSide,inspect,redraw,handleNative,ports:portals,model:()=>model,tracked,
-    tab:()=>tab,open:()=>{filter.source='all';filter.states='any';redraw()}}};
+    tab:()=>tab,open:()=>{filter.source='all';filter.states='any';tabTo('explore')}}};
 (async()=>{
  const name=process.env.ATLAS_BENCH||'current';assert.match(name,/^[a-z0-9-]+$/);
  const pack=fs.readFileSync('../艾尔登法环·赐福行旅.html','utf8').replaceAll("'GraceAtlas/tiles/","'../../GraceAtlas/tiles/").replaceAll("'QuestTracker/QuestTracker/","'../../QuestTracker/QuestTracker/").replace('initPage();','initPage();('+inject.toString()+')();');
@@ -38,6 +38,7 @@ const inject=()=>{window.lab={atlas,N,data,A,Pad,filter,hideSide,inspect,redraw,
        send({type:'hotkey',action:'show',pad:true,device:'xbox'});
        pad(0);pad(32768);pad(0);await rest(350);
        if(!document.body.classList.contains('pad-map'))throw Error('missing controller map');
+       if(lab.tab()!=='explore'||a.ids.length!==23316)throw Error('full atlas not selected');
        const times=[],live=[],routes=[],modelCost=[],draw=[],flagsList=Object.keys(flags);
        const wrap=(obj,name,log)=>{const fn=obj[name];obj[name]=function(...args){const ms=performance.now();const v=fn.apply(this,args);log.push(performance.now()-ms);return v}};
        wrap(lab.A,'model',modelCost);wrap(a,'draw',draw);

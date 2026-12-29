@@ -53,6 +53,7 @@ async function ui(browser,dpr){
  page.on('pageerror',e=>errors.push(e.message.slice(0,160)));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,140))});
  page.on('request',r=>{if(/^https?:/.test(r.url()))traffic.push(r.resourceType());if(r.url().includes('/tiles/relief/'))geometry.push(r.url())});
+ await page.addInitScript(require('./observe-tiles.cjs'));
  await page.addInitScript(()=>{
    // Both legacy modes used to change what happened when users zoomed in.
    localStorage.setItem('grace-atlas.v2.ground',devicePixelRatio===1?'ground':'art');
@@ -60,9 +61,9 @@ async function ui(browser,dpr){
    const g=CanvasRenderingContext2D.prototype,original=g.drawImage,fill=g.fill;
    g.drawImage=function(...args){
     if(this.canvas.id!=='atlas')return original.apply(this,args);
-    const file=args[0].src||'',m=file.match(/\/tiles\/(\d)\/(\d)\/(\d+)-(\d+)\.webp/);
-    if(m)paintInfo.layers[m[1]+'-'+m[2]]=true;
-    if(file.endsWith('underground.png'))paintInfo.layers.underground=true;
+    const file=tileSource(args[0]),m=file.match(/\/tiles\/guide-[a-f0-9]+\/(\d)\/(\d)\/(\d+)-(\d+)\.webp/);
+    if(m){paintInfo.layers[m[1]+'-'+m[2]]=true;paintInfo.layers[m[1]]=true}
+    if(file.endsWith('underground.png'))throw Error('low-resolution screenshot on guide');
     return original.apply(this,args);
    };
    g.fill=function(...args){if(args[0] instanceof Path2D&&args[1]==='evenodd')paintInfo.relief++;return fill.apply(this,args)};
@@ -80,11 +81,11 @@ async function ui(browser,dpr){
  const waitMap=async text=>page.waitForFunction(t=>document.querySelector('#keyline').textContent.includes(t)&&document.querySelector('#atlas').dataset.terrain==='off',text,{timeout:6500});
  try{
    await page.goto(link);await page.waitForSelector('html[data-loaded=true]');
-   await query('壶村',751);await waitTile('0-0');await pic('hd-jar');
-   const initial=await page.locator('#keyline').innerText();assert.match(initial,/高清地图/);
-   await click('ground-view',751,'#detail');await waitMap('高清地图');await pic('close-jar');
+   await query('壶村',751);await waitTile('0');await pic('hd-jar');
+   const initial=await page.locator('#keyline').innerText();assert.match(initial,/视野内/);assert.doesNotMatch(initial,/高清地图|备用底图/);
+   await click('ground-view',751,'#detail');await waitMap('视野内');await pic('close-jar');
    await click('close-side',null,'#detail');await click('fit');await query('钩爪护符',535);
-   await click('ground-view','535','#detail');await waitMap('高清地图');await pic('close-castle');
+   await click('ground-view','535','#detail');await waitMap('视野内');await pic('close-castle');
    await click('close-side',null,'#detail');await click('relief');assert.ok((await page.locator('#dialog').innerText()).includes('115 米'));
    await click('ground-floor','0');await click('ground-floor','-5');assert.ok((await page.locator('#dialog').innerText()).includes('110 米'));
    await click('ground-floor','5');await click('close-modal');await waitMap('仅附近高度 115 米');await waitMap('同层标记');
@@ -92,10 +93,10 @@ async function ui(browser,dpr){
    await page.waitForFunction(()=>!document.querySelector('#keyline').textContent.includes('同层标记'));
    await click('relief');await page.locator('#floorPins').check();await click('close-modal');await waitMap('同层标记');
    await pic('close-floor');
-   await click('layer','1');await query('希芙拉河岸',1395);await click('ground-view',1395,'#detail');await waitTile('underground');await waitMap('滚轮缩放');
+   await click('layer','1');await query('希芙拉河岸',1395);await click('ground-view',1395,'#detail');await waitTile('1');await waitMap('视野内');
    await pic('close-river');
-   await click('layer','2');await query('幽影城正门',4824);await waitTile('2-0');await pic('hd-shadow');
-   await click('ground-view',4824,'#detail');await waitMap('高清地图');await pic('close-shadow');
+   await click('layer','2');await query('幽影城正门',4824);await waitTile('2');await pic('hd-shadow');
+   await click('ground-view',4824,'#detail');await waitMap('视野内');await pic('close-shadow');
    assert.deepEqual(geometry,[],'unexpected contour request on a world map');
    await click('layer','3');await query('大赐福',810);
    await page.waitForFunction(()=>document.querySelector('#keyline').textContent.includes('圆桌厅堂')&&document.querySelector('#atlas').dataset.terrain==='ready');
@@ -104,7 +105,7 @@ async function ui(browser,dpr){
    assert.equal(await page.locator('#dialog [data-action=ground-mode]').count(),0);
    await click('close-modal');
    await query('壶村',751);await click('close-side',null,'#detail');await click('zoom-in');await click('zoom-in');
-   await waitMap('高清地图');
+   await waitMap('视野内');
    assert.equal(await page.evaluate(()=>localStorage.getItem('grace-atlas.v2.ground')),dpr===1?'ground':'art');
    assert.deepEqual(traffic,[]);assert.deepEqual(errors,[]);
    console.log('PASS offline browser DPR',dpr,'original maps, independent floor filter, underground, DLC, roundtable',JSON.stringify(await page.evaluate(()=>paintInfo.layers)));

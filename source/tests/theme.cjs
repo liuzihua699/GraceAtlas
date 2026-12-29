@@ -58,7 +58,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    for(const section of ['route','npc','video','stats']){await action('nav',section==='npc'?'side':'more','#tabs');await action('nav',section,'#railBody');await inspect('dawn-'+section,false)}
    await action('nav','map');await p.locator('#query').fill('钩爪护符');
    await action('inspect',535,'#railBody');await action('ground-view',535,'#detail');
-   await p.waitForFunction(()=>document.querySelector('#keyline').innerText.includes('高清地图')&&document.getElementById('atlas').dataset.terrain==='off');
+   await p.waitForFunction(()=>document.querySelector('#keyline').innerText.includes('视野内')&&document.getElementById('atlas').dataset.terrain==='off');
    await inspect('dawn-castle');
    await action('path-view',null,'#detail');
    await p.waitForSelector('#projection[data-surface=ready]',{timeout:7000});

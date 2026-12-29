@@ -56,6 +56,25 @@ for key,file in [('BOOK','book'),('VIDEO','videos'),('SAMPLES','samples'),('GEAR
         base=len(record['nodes']);manifest['steps']=base
     if key=='COLLECTION':
         manifest.update(items=len(record['rows']),extra=len(record['fields']))
+    if key=='TILES' and not in_game and (data/'guide-tiles.json').is_file():
+        # A guide build can have additional local map art. Keep those paths
+        # and projections out of the independently installed game panel.
+        guide=json.loads(read(data/'guide-tiles.json'))
+        assert guide['version']==1 and re.fullmatch(r'guide-[a-f0-9]{12}',guide['directory'])
+        assert (guide['step'],guide['gutter'],guide['native'])==(768,8,2)
+        assert set(guide['layers'])=={'0','1','2'} and len(guide['rects'])==3
+        for layer,(w,h) in enumerate(((9389,9119),(9389,9119),(4879,5940))):
+            sizes=guide['layers'][str(layer)]
+            assert sizes==[[(4*v+(1<<z)-1)>>z for v in (w,h)] for z in range(6)]
+            l,t,r,b=guide['rects'][layer]
+            assert -50<=l<r<=1050 and -50<=t<b<=1050
+            folder=root/'tiles'/guide['directory']/str(layer)
+            assert (folder/'overview.webp').is_file()
+            for z,(width,height) in enumerate(sizes):
+                expected={(str(x)+'-'+str(y)+'.webp') for y in range((height+767)//768) for x in range((width+767)//768)}
+                assert expected=={p.name for p in (folder/str(z)).glob('*.webp')}, (layer,z,'rebuild incomplete guide tiles')
+        record['guide']=guide
+        s=json.dumps(record,separators=(',',':'))
     if key=='VIDEO':manifest['videos']=len(record['rows'])
     if key=='SAMPLES':manifest['examples']=len(record['rows'])
     if key=='PATHS':
