@@ -52,9 +52,13 @@ public static partial class RouteCore
             new{type="sample",at=DateTimeOffset.FromUnixTimeMilliseconds(Now-age),map=block,position=new{x=start[0],y=start[1],z=start[2]},
             flags,geometry=new{},ui=new{known=true,menuOpen=false},presentation=new{known=true,hudHidden=false,bossBarVisible=false},
             saveSlot=0,clearCount=0,session=new{known,online,remote},combat=new{known=true,active=false},hp=900,level=1});
-        if(!LiveSession.Allowed(Sample(),Now)||LiveSession.Allowed(Sample(online:true),Now)||LiveSession.Allowed(Sample(remote:true),Now)||
-           LiveSession.Allowed(Sample(known:false),Now)||LiveSession.Allowed(Sample(age:10000),Now))
-            throw new InvalidDataException("session guard");
+        foreach(bool connected in new[]{false,true}){
+            if(!LiveSession.Allowed(Sample(online:connected),Now)||
+               LiveSession.Allowed(Sample(online:connected,remote:true),Now)||
+               LiveSession.Allowed(Sample(known:false,online:connected),Now)||
+               LiveSession.Allowed(Sample(online:connected,age:10000),Now))
+                throw new InvalidDataException("local player checks");
+        }
         using var pipe=new NamedPipeClientStream(".",Navigation.WireName,PipeDirection.In,PipeOptions.Asynchronous|PipeOptions.CurrentUserOnly);
         pipe.Connect(5000);
         if(!GetNamedPipeServerProcessId(pipe.SafePipeHandle,out var pid)||pid!=Environment.ProcessId)
@@ -65,7 +69,9 @@ public static partial class RouteCore
             var json=JsonSerializer.Serialize(new{map=block,atMs=Now,state="ready",block=start,routeState="local_route_pending",hp=900,loadedMaps=new[]{block}});
             File.WriteAllText(Install.Status+".tmp",json);
             File.Move(Install.Status+".tmp",Install.Status,true);
-            test.Update(uid,Sample());
+            var live=Sample(online:true);
+            if(!LiveSession.Allowed(live,Now))throw new InvalidDataException("message session blocked");
+            test.Update(uid,live);
             if(test.Error.Length>0)throw new Exception(test.Error);
             var read=Task.Run(()=>{
                 int n=reader.ReadInt32();if(n<20||n>262144)throw new InvalidDataException("length");
@@ -80,14 +86,14 @@ public static partial class RouteCore
                 var pts=route.Part("points");
                 if(!pts.EnumerateArray().All(row=>row.GetArrayLength()==3&&row.EnumerateArray().All(c=>float.IsFinite(c.GetSingle()))))
                     throw new InvalidDataException("3D coordinates");
-                Capture(test,uid,-1,Sample());
+                Capture(test,uid,-1,live);
                 if(points.ValueKind!=JsonValueKind.Array||points.GetArrayLength()!=pts.GetArrayLength()||map!=block)
                     throw new InvalidDataException("Map preview route mismatch");
                 using var first=JsonDocument.Parse(Reply(-1));
                 using var next=JsonDocument.Parse(Reply(revision));
                 if(first.RootElement.Part("points").GetArrayLength()<2||next.RootElement.Part("points").ValueKind!=JsonValueKind.Null)
                     throw new InvalidDataException("Map preview updates");
-                return JsonSerializer.SerializeToUtf8Bytes(new{ok=true,sessionGuards=true,schema=45,targets=test.Count,fields=test.FieldCount,watch=watch.Length,
+                return JsonSerializer.SerializeToUtf8Bytes(new{ok=true,localOnline=true,sessionGuards=true,schema=45,targets=test.Count,fields=test.FieldCount,watch=watch.Length,
                    goal=uid,map=block,points=pts.GetArrayLength(),ms=clock.ElapsedMilliseconds,context=AppContext.BaseDirectory});
             }
             Thread.Sleep(140);

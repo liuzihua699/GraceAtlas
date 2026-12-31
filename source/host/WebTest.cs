@@ -50,9 +50,11 @@ internal sealed partial class MainWindow
                 flags=new{test=false},position=new{x=141.61,y=110.65,z=-17.79},map="m60_10_09_02"});
             if(!LiveSession.Allowed(s,now.ToUnixTimeMilliseconds()))throw new Exception("mock rejected");
             if(LiveSession.Allowed(s,now.ToUnixTimeMilliseconds()+6000))throw new Exception("stale accepted");
-            foreach(var bad in new[]{"online","remote"}){
-                var altered=JsonSerializer.Deserialize<JsonElement>(s.GetRawText().Replace("\""+bad+"\":false","\""+bad+"\":true"));
-                if(LiveSession.Allowed(altered,now.ToUnixTimeMilliseconds()))throw new Exception("session check failed");
+            var messages=JsonSerializer.Deserialize<JsonElement>(s.GetRawText().Replace("\"online\":false","\"online\":true"));
+            if(!LiveSession.Allowed(messages,now.ToUnixTimeMilliseconds()))throw new Exception("local message session rejected");
+            foreach(var sample in new[]{s,messages}){
+                var foreign=JsonSerializer.Deserialize<JsonElement>(sample.GetRawText().Replace("\"remote\":false","\"remote\":true"));
+                if(LiveSession.Allowed(foreign,now.ToUnixTimeMilliseconds()))throw new Exception("foreign world accepted");
             }
             foreach(var text in new[]{s.GetRawText().Replace("{\"test\":false}","{}"),s.GetRawText().Replace("\"flags\":","\"flagReadError\":\"incomplete\",\"flags\":"),s.GetRawText().Replace("m60_10_09_02","invalid-form")}){
                 if(LiveSession.Allowed(JsonSerializer.Deserialize<JsonElement>(text),now.ToUnixTimeMilliseconds()))throw new Exception("invalid sample accepted");

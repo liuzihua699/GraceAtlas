@@ -89,9 +89,11 @@ internal sealed class LiveSession:IDisposable
         &&q.Num("flagCapacity",8192)>=count;
     public static bool Allowed(JsonElement q,long now)
     {
+        // A message server can set online=true in the player's own world.
+        // The remote flag identifies use of another player's world.
         var session=q.Part("session");var pos=q.Part("position");
         if(q.Str("type")!="sample"||q.Num("saveSlot") is <0 or >9||q.Num("clearCount")<0||
-           !session.IsTrue("known")||!session.IsFalse("online")||!session.IsFalse("remote")
+           !session.IsTrue("known")||!session.IsFalse("remote")
            ||q.Part("flags").ValueKind!=JsonValueKind.Object||q.Str("map").Length!=12||q.Num("level")<1)return false;
         if(!q.Part("flags").EnumerateObject().Any(p=>p.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)||q.Str("flagReadError").Length>0||
            !System.Text.RegularExpressions.Regex.IsMatch(q.Str("map"),@"^m\d\d_\d\d_\d\d_\d\d$"))return false;
@@ -259,7 +261,7 @@ internal sealed class LiveSession:IDisposable
     }
     void Sync(JsonElement s,long now)
     {
-        if(!Allowed(s,now)){Hold("等待离线单人角色，过场与异世界暂停");return;}
+        if(!Allowed(s,now)){Hold("等待本世界的角色读数");return;}
         int slot=s.Num("saveSlot"),cycle=s.Num("clearCount");
         var ui=s.Part("ui");var show=s.Part("presentation");var combat=s.Part("combat");
         var life=s.Num("hp",1);
@@ -311,7 +313,7 @@ internal sealed class LiveSession:IDisposable
         else if(Interlocked.Exchange(ref unread,null) is string raw&&probe!=null&&renderer.ValueKind==JsonValueKind.Object){
             using var doc=JsonDocument.Parse(raw);
             Sync(doc.RootElement,now);
-        }else if(probe!=null&&now-lastGood>3800)Hold(everAttached?"等待离线角色载入":"正在连接只读进度");
+        }else if(probe!=null&&now-lastGood>3800)Hold(everAttached?"等待角色载入":"正在连接只读进度");
         SendSignal();
     }
     void SendSignal()

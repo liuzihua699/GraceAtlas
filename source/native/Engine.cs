@@ -67,7 +67,7 @@ public static partial class RouteCore
         Verify();
         if(!MemoryReserve.Ready())throw new InsufficientMemoryException();
         // book.signals already includes all 1,464 traversal flags. Read just
-        // the watch list here. Defer ERNav until the first valid solo sample.
+        // the watch list here. Defer ERNav until the first valid local character sample.
         var ids=cachedIds??=Install.Signals(Array.Empty<string>());
         var payload=JsonSerializer.SerializeToUtf8Bytes(ids);
         if(!File.Exists(Install.Watch)||!File.ReadAllBytes(Install.Watch).AsSpan().SequenceEqual(payload))
@@ -83,7 +83,7 @@ public static partial class RouteCore
         issue=null;packet=null;
         probe=Process.Start(p)??throw new InvalidOperationException("read-only provider");
         _=Read(probe,ids.Length,Interlocked.Increment(ref epoch));
-        status="正在核对离线角色";
+        status="正在核对角色位置";
     }
     static async Task Read(Process child,int capacity,int generation)
     {
@@ -102,7 +102,7 @@ public static partial class RouteCore
             }
             string reason=await error.ConfigureAwait(false);
             if(generation==Volatile.Read(ref epoch))issue=reason.Contains("EAC is running",StringComparison.OrdinalIgnoreCase)?
-                "检测到反作弊服务，地面引导已停用":"未连接本次离线角色";
+                "检测到反作弊服务，地面引导已停用":"未连接当前角色";
         }catch{if(generation==Volatile.Read(ref epoch))issue="进度校验未通过，地面引导已停用";}
     }
     static void ClearLine(){
@@ -152,7 +152,7 @@ public static partial class RouteCore
         if(request.IsTrue("panel"))nav?.Hide(true);
         var raw=Interlocked.Exchange(ref packet,null);
         if(raw==null){
-            if(last>0&&now-last>3800)Hold("等待单人角色载入");
+            if(last>0&&now-last>3800)Hold("等待角色载入");
             if(now-Math.Max(last,firstSeen)>20000){Release();status="等待角色读数";retryAt=Now+30000;}
             return;
         }
@@ -160,7 +160,7 @@ public static partial class RouteCore
         var q=result.RootElement;
         last=now;
         if(!LiveSession.Allowed(q,now)){
-            Hold(q.Part("session").IsTrue("online")?"联机会话 · 地面线已暂停":"等候离线单人角色");
+            Hold(q.Part("session").IsTrue("remote")?"身处其他玩家的世界 · 返回后恢复":"等待读取本世界的角色位置");
             if(nav!=null){nav.Dispose();nav=null;style="";}
             extra=lastExtra="";
             return;
@@ -183,7 +183,7 @@ public static partial class RouteCore
         var engine=nav;
         if(!engine.Supports(id)){Hold("请查看入口或位置提示");return;}
         // The ME3 plugin itself owns this local renderer dependency. Never
-        // create game sessions or ask for a renderer on unknown/online samples.
+        // start it for an invalid sample or while visiting another world.
         if(renderer==IntPtr.Zero){
             if(Install.Hash(ground)!=GroundHash)throw new InvalidDataException();
             loadedAt=Now;

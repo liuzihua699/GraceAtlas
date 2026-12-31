@@ -21,7 +21,7 @@ shared+='internal static class Install {\n'+region(install,'    public static st
 shared+=install[install.index('    public static string[] Signals'):]
 shared='using System.Security.Cryptography;\nusing System.Text.RegularExpressions;\n'+shared
 assert all(w not in shared for w in ('Process.Start','WebView','StartGame','Form(','ME3=>'))
-assert 'session.IsFalse("online")' in shared and 'session.IsFalse("remote")' in shared
+assert 'session.IsTrue("known")' in shared and 'session.IsFalse("remote")' in shared
 (project/'Data.cs').write_text(shared,encoding='utf8')
 (project/'NuGet.Config').write_text('<configuration><packageSources><clear /></packageSources></configuration>',encoding='utf8')
 files=[project/'Data.cs',here/'Engine.cs',host/'Navigation.cs',host/'MemoryReserve.cs',host/'TrailPrompts.cs']
