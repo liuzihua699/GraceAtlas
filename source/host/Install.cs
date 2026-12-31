@@ -155,9 +155,14 @@ start_online = false
 game = "eldenring"
 
 [[natives]]
-path = 'GraceAtlas\engine\WitcherGuide\app\ground-guide\elden_ground_guide.dll'
+path = 'GraceAtlas\GraceAtlas.dll'
+initializer.delay.ms = 1000
 """;
-        if(File.ReadAllText(Profile).ReplaceLineEndings("\n").Trim()!=preset.ReplaceLineEndings("\n").Trim())
+        var entry=Path.Combine(Program.Home,"GraceAtlas.dll");Require(entry);
+        Require(Path.Combine(Program.AppDir,"native-bin","GraceAtlas.RouteCore.dll"));
+        var profile=File.ReadAllText(Profile).ReplaceLineEndings("\n").Trim();
+        var portable=preset.ReplaceLineEndings("\n").Trim();
+        if(profile!=portable&&profile!=portable.Replace(@"GraceAtlas\GraceAtlas.dll",entry))
             throw new InvalidDataException("离线配置已改变。请使用随附的 GraceAtlas.me3 文件。");
         var components=new Dictionary<string,string>{
             ["ground-guide/elden_ground_guide.dll"]="A8BE92B7A26FCD35B75CF6013E882B8C93A3A211DA3DF09BC2CD9726740F0D45",
@@ -177,16 +182,7 @@ path = 'GraceAtlas\engine\WitcherGuide\app\ground-guide\elden_ground_guide.dll'
         if(!Builds.Contains(hash))throw new InvalidDataException("游戏版本不在导航组件支持的版本中。本次不启动游戏。局外 HTML 仍可用。");
         return new Game(game,hash);
     }
-    public static Process StartGame()
-    {
-        var ps=Process.GetProcessesByName("eldenring");
-        foreach(var p in ps)p.Dispose();
-        if(ps.Length>0)throw new InvalidOperationException("游戏正在运行。本次没有加载模组。请在退出游戏后再启动离线 3D 版。");
-        var proc=new ProcessStartInfo(ME3){WorkingDirectory=Root,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
-        MemoryReserve.ParentEnvironment(proc);
-        foreach(var a in new[]{"launch","-g","eldenring","-p",Profile})proc.ArgumentList.Add(a);
-        return Process.Start(proc)??throw new Exception("ME3 未能启动。");
-    }
+    public static Process StartGame()=>throw new NotSupportedException("请通过 ME3 原生配置加载 GraceAtlas.dll。");
     public static string[] Signals(string[] nav,IEnumerable<Field>? fields=null)
     {
         using var doc=JsonDocument.Parse(File.ReadAllBytes(Book));

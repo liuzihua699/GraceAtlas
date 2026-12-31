@@ -5,4 +5,5 @@ start_online = false
 game = "eldenring"
 
 [[natives]]
-path = 'GraceAtlas\engine\WitcherGuide\app\ground-guide\elden_ground_guide.dll'
+path = 'GraceAtlas\GraceAtlas.dll'
+initializer.delay.ms = 1000

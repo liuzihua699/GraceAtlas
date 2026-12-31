@@ -1,16 +1,24 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-cd /d "%~dp0" || exit /b 1
-set "atlas=%~dp0GraceAtlas\engine\WitcherGuide\app\game-bin\GraceAtlas.exe"
-if not exist "%atlas%" goto :missing
-if /i "%~1"=="--check" (
-  "%atlas%" --check
-  exit /b
-)
-if not "%~1"=="" exit /b 2
-start "" "%atlas%" --play
-exit /b 0
+set "profile=%~dp0GraceAtlas.me3"
+if not "%~2"=="" exit /b 2
+if not "%~1"=="" if /i not "%~1"=="--check" exit /b 2
+if not exist "%profile%" goto :missing
+if not exist "%~dp0me3\bin\me3.exe" goto :missing
+if not exist "%~dp0GraceAtlas\GraceAtlas.dll" goto :missing
+if not exist "%~dp0GraceAtlas\engine\WitcherGuide\app\native-bin\GraceAtlas.RouteCore.dll" goto :missing
+cd /d "%~dp0me3\bin" || exit /b 1
+if /i "%~1"=="--check" goto :check
+me3.exe launch -g eldenring -p "%profile%"
+set "result=%errorlevel%"
+if not "%result%"=="0" pause
+exit /b %result%
+
+:check
+me3.exe profile show --file "%profile%"
+exit /b %errorlevel%
+
 :missing
-echo GraceAtlas.exe is missing. Check the installation folder.
-pause
+echo Missing ME3 profile or required mod files. Check the plugin folder.
+if /i not "%~1"=="--check" pause
 exit /b 1

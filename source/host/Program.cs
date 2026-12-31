@@ -48,14 +48,14 @@ static partial class Program
                 File.WriteAllText(Path.Combine(Home,"work","preflight.txt"),"Offline files and build OK. No game started. "+checkedBuild.Hash+Environment.NewLine);
                 return 0;
             }
-            if(args.Length>1||args.Length==1&&args[0] is not ("--play" or "--guide" or "--test-web" or "--test-game-ui" or "--test-stream" or "--test-pad"))return 2;
+            if(args.Length>1||args.Length==1&&args[0] is not ("--guide" or "--test-web" or "--test-game-ui" or "--test-stream" or "--test-pad"))return 2;
             var mode=args.Length==0?"--guide":args[0];
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
             if(args is ["--test-pad"])return ControllerTest.Run();
-            using var gate=new Mutex(true,@"Local\GraceAtlas-"+(mode=="--play"?"Play":testing?"Test":"Book"),out bool first);
+            using var gate=new Mutex(true,@"Local\GraceAtlas-"+(testing?"Test":"Book"),out bool first);
             if(!first){
-                if(!testing)MessageBox.Show("该模式已在运行。请查看任务栏，游戏中按 F6 打开。","赐福行旅");
+                if(!testing)MessageBox.Show("局外攻略已在运行，请查看任务栏。","赐福行旅");
                 return 3;
             }
             if(testing)File.WriteAllText(Path.Combine(Home,"work",mode=="--test-game-ui"?"web-game.log":mode=="--test-stream"?"web-stream.log":"web-guide.log"),"");

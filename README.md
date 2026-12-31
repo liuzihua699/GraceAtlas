@@ -2,11 +2,36 @@
 
 《艾尔登法环》的中文离线攻略与手柄导航工具。根据角色当前的赐福、剧情、首领和物品记录，推荐接下来去哪、到了做什么、哪些支线容易错过。
 
-- **局内版**用手柄选目标。单独的 Windows 宿主显示中文面板，ME3 加载地面标记，导航引擎计算路线。
+- **局内版**用手柄选目标。ME3 直接加载 `GraceAtlas.dll`。中文面板、地图和行动提示在游戏内绘制，按需调用本机寻路引擎。
 - **局外版**在本机浏览器查看攻略、读取 PC 存档、搜索物品和预览路线。文件只在本地解析，手动勾选保存在浏览器内。
 - **进度判断**按角色和周目区分。路过某地不会自动记为拿到物品。对话等缺乏明确事件的步骤可以手动确认。
 
-本仓库公开项目源码、原创路线笔记、启动模板和测试。克隆后可以单独构建 Windows 宿主和运行源码检查。完整运行还需要本机的地图、数据包与导航组件。仓库没有打包游戏资源、玩家存档、视频、第三方运行程序或预计算寻路缓存。
+本仓库公开项目源码、原创路线笔记、启动模板和测试。克隆后可以运行源码检查。完整运行还需要本机的地图、数据包与导航组件。仓库没有打包游戏资源、玩家存档、视频、第三方运行程序或预计算寻路缓存。
+
+## 局内导航
+
+完整安装下，双击上一级目录的 `启动游戏-赐福行旅3D.bat`。批处理只负责调用 ME3。要在已有配置中加入导航，只添加下面这一项。模板中的路径以配置所在目录为基准，也可写绝对路径。
+
+```toml
+[[natives]]
+path = 'GraceAtlas\GraceAtlas.dll'
+initializer.delay.ms = 1000
+```
+
+不要同时加载 QuestTracker 或 GraceGuide 的交互面板。地面渲染库由插件按需调用，无需在 ME3 里再填一项。长按手柄 **View 约半秒**，松开后按 **A** 开始当前推荐。短按 View 仍可用原地图。键盘按 F6 唤出。
+
+| 操作 | Xbox 或 Steam Input |
+| --- | --- |
+| 目标、支线、收集之间切换 | LB / RB |
+| 详情、跳过 | 短按 X 查看，长按 X 约 0.7 秒跳过 |
+| 地图 | Y 展开或收起，左摇杆移动，LT / RT 缩放，方向键选点，A 引导 |
+| 搜索 | 列表按 R3，输入拼音首字母 |
+| 行旅设置 | Menu 调整旅程、地面线样式、按键图标和提示，或撤回标记、停止引导 |
+| 返回 | B |
+
+面板不会暂停游戏。PlayStation 手柄通过 Steam Input 映射为 XInput，可在设置中切换按键图标。局内读取当前角色的事件进度，本次会话的手动跳过、确认和撤回不会写入存档。角色载入后，主线和支线按能确认的进度推荐下一步。
+
+3D 地面线需要受支持的游戏版本和已确认的离线单人会话。联机、远程、状态未知或读数过期时暂停。启用引导后，底层导航组件可能启动无界面的只读采样和寻路进程。右上角的直线距离供定位参考，实际可走的路线以有效地面标记为准。
 
 ## 局外攻略怎么用
 
@@ -30,18 +55,35 @@
 python -B -X utf8 source/tests/source_check.py
 ```
 
-## 构建 Windows 宿主
+## 构建局内 DLL
 
-使用 Windows x64、.NET 10 SDK 和 WebView2。默认配置分别查找 `atlas-bin` 与 `game-bin` 下的宿主，两者由同一份源码生成。以下命令只编译到工作目录。
+在已有地图、攻略数据和本地平台源码的 Windows x64 安装中构建。需要 Python 3.11 以上、LLVM-MinGW x64、.NET 10 SDK 和桌面运行时。首次构建会下载并校验 [QuickJS](https://bellard.org/quickjs/) 源码，见[许可](credits/QuickJS-LICENSE.txt)。
+
+- `GRACE_TOOLCHAIN` 指向 LLVM-MinGW 的 `bin`。
+- `GRACE_PLATFORM` 指向本地 DX12 平台源码目录，包含 `app`、`core`、`win` 和配套的 `game_memory`、`gamepad_win`、`dx12_hook` 实现。默认查找 `source/src` 和相邻的 GraceGuide 平台。该本地依赖未随仓库分发。
+- `GRACE_THIRD_PARTY` 指向对应的 `third_party`，包含 ImGui、MinHook、stb 和 nlohmann/json。测试渲染另需配套的 `source/tests/probe12.cpp`。
+
+```powershell
+python -B -X utf8 source/native/build.py dll
+python -B -X utf8 source/native/build_route.py
+python -B -X utf8 source/native/build.py check
+& .\work\qa-native-panel\check.exe
+```
+
+从 `work/qa-native-panel` 将 `GraceAtlas.dll` 放入攻略根目录，将 `native-bin` 放入 `engine/WitcherGuide/app`。测试程序只用于离线验证。单独克隆本仓库无法得到完整可运行的游戏插件。
+
+## 构建局外桌面版
+
+使用 Windows x64、.NET 10 SDK 和 WebView2。自动跟随存档的桌面版使用 `atlas-bin` 下的宿主。以下命令只编译到工作目录。
 
 ```powershell
 dotnet restore source/host/GraceAtlas.csproj -r win-x64 --locked-mode
 dotnet publish source/host/GraceAtlas.csproj -r win-x64 -c Release --no-restore --self-contained false -o work/publish
 ```
 
-宿主对接的是单人离线配置。三个[启动模板](launch)部署到本目录的上一级，和 `GraceAtlas`、`me3`、`QuestTracker` 并排放置。单独加载地面标记 DLL 无法启动推荐和寻路。请保留其他模组的配置。
+[启动模板](launch)部署到本目录的上一级，和 `GraceAtlas`、`me3`、`QuestTracker` 并排放置。局外桌面版只用于本地攻略。
 
-## 重建两个页面
+## 重建局外页面和历史预览
 
 在已有同版本完整本机安装的环境下，将源码放在 `GraceAtlas` 目录。构建前保留本机的 `data`、`tiles`、`engine` 及上层地图目录。生成器读取 `data` 中的书目、坐标、采集点、路线、地形索引等配套 JSON。直接运行下列命令会更新本机相应页面和校验清单。
 
@@ -50,7 +92,7 @@ python -B -X utf8 source/build_web.py
 python -B -X utf8 source/build_web.py --panel
 ```
 
-前一条生成上级目录里的 `艾尔登法环·赐福行旅.html`，后一条生成 `data/game-panel.html`。纯 HTML 可单次选择或拖入 `ER0000.sl2`。需要自动跟随标准存档时，使用完整本机安装中的局外启动器。游戏运行时不要用局内启动器重复启动。
+前一条生成上级目录里的 `艾尔登法环·赐福行旅.html`，后一条只生成历史预览 `data/game-panel.html`，局内 DLL 不加载此页面。纯 HTML 可单次选择或拖入 `ER0000.sl2`。需要自动跟随标准存档时，使用完整本机安装中的局外启动器。游戏运行时不要用局内启动器重复启动。
 
 ### 局外地图切片
 
@@ -83,8 +125,9 @@ node source/tests/guide-art.cjs --decode
 | [source/content](source/content) | 原创中文支线、风险提醒、分区笔记、视频时间索引和本机数据生成脚本 |
 | [source/web](source/web) | 存档解析、推荐逻辑、地图和三维路线预览 |
 | [source/guide](source/guide) | 局外攻略的目标页、进度跟随、地图与手柄交互 |
-| [source/game](source/game) | 手柄优先的局内面板与地图 |
-| [source/host](source/host) | WebView2、输入、提示、离线连接和启动前检查 |
+| [source/native](source/native) | ME3 局内 DLL、手柄、DX12 地图、推荐与寻路接口 |
+| [source/game](source/game) | 早期网页面板和离线回放 |
+| [source/host](source/host) | 局外桌面版和两端共用的寻路、会话校验与动作提示 |
 | [source/navigation](source/navigation) | 本机导航数据的分块处理、路径计算适配与验证 |
 | [source/tests](source/tests) | 源码检查、进度模拟、手柄交互和隔离回放。依赖完整安装的检查需额外准备数据 |
 

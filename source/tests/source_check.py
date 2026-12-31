@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess as sp
 import ast
+import tomllib
 ROOT=Path(__file__).resolve().parents[2]
 SRC=ROOT/'source'
 NOTES=SRC/'content'
@@ -43,8 +44,15 @@ def check():
     assert len(json.loads(read(NOTES/'video_cues.json'))['parts'])==146
     cfg=read(ROOT/'launch/GraceAtlas.me3')
     assert 'start_online = false' in cfg and cfg.count('[[natives]]')==1
+    parsed=tomllib.loads(cfg)
+    assert parsed['natives']==[{'path':r'GraceAtlas\GraceAtlas.dll','initializer':{'delay':{'ms':1000}}}]
+    launcher=read(ROOT/'launch/启动游戏-赐福行旅3D.bat').lower()
+    assert 'me3.exe launch -g eldenring -p "%profile%"' in launcher
+    assert all(x not in launcher for x in ('graceatlas.exe','guidepreview','webview','--play'))
+    assert '"--play"' not in read(SRC/'host/Program.cs')
+    assert not any(x in read(SRC/'native/Engine.cs') for x in ('Application.Run(', 'MainWindow(', 'StartGame('))
     print('PASS 65 routes, 519 steps, 45 warnings, 76 areas, 146 segments, single offline profile',flush=True)
-    for folder in ('content','tests','navigation'):
+    for folder in ('content','tests','navigation','native'):
         for p in (SRC/folder).glob('*.py'):
             ast.parse(read(p),filename=p.name)
     ast.parse(read(SRC/'build_web.py'))

@@ -12,6 +12,7 @@
 !/credits/
 /credits/*
 !/credits/WitcherGuide-LICENSE.txt
+!/credits/QuickJS-LICENSE.txt
 !/credits/SparkMD5-LICENSE.txt
 !/credits/SaveFlags-MIT.txt
 !/data/
@@ -20,6 +21,14 @@
 !/source/
 /source/*
 !/source/build_web.py
+!/source/native/
+/source/native/*
+!/source/native/*.h
+!/source/native/*.cpp
+!/source/native/*.js
+!/source/native/*.inc
+!/source/native/*.cs
+!/source/native/*.py
 !/source/install_components.py
 !/source/host/
 /source/host/*
