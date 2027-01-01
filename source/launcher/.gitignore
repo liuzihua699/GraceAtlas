@@ -1,0 +1,9 @@
+.work/
+bin/
+obj/
+Mods/
+State/
+Checks/bin/
+Checks/obj/
+*.user
+*.tmp

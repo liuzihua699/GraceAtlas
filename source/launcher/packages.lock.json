@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "SharpCompress": {
+        "type": "Direct",
+        "requested": "[0.51.0, )",
+        "resolved": "0.51.0",
+        "contentHash": "1PVdZDzcM9ZK+i0xf/KgEUKiN8pmPy8NSKvtYVZnPdndVr06j+V169igahTiaEIEzHTW5yLEX2S5RJ5/AWKsug=="
+      },
+      "Tomlyn": {
+        "type": "Direct",
+        "requested": "[2.11.6, )",
+        "resolved": "2.11.6",
+        "contentHash": "WWnd+AHvYU/aK5TbzeQHU6BW8NrdKI7woVUIVBFZoD2Ril+2lpDBCzj8K98Xo8FcAhYKiFfJBaCanA1lzTb0cA=="
+      }
+    },
+    "net10.0-windows7.0/win-x64": {}
+  }
+}

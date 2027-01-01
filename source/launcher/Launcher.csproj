@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>艾尔登法环启动器</AssemblyName>
+    <RootNamespace>Limgrave</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>艾尔登法环启动器</Product>
+    <Description>艾尔登法环 · ME3 模组管理与游戏启动</Description>
+    <Company>GraceAtlas</Company>
+    <ApplicationIcon Condition="Exists('Art/Icon.ico')">Art/Icon.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.work/**;Checks/**;Mods/**;State/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Art/Horizon.png" />
+    <EmbeddedResource Include="ThirdPartyNotices.txt"/>
+    <PackageReference Include="Tomlyn" Version="2.11.6" />
+    <PackageReference Include="SharpCompress" Version="0.51.0" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(QualityCheck)'=='true'">
+    <DefineConstants>$(DefineConstants);QUALITY_CHECK</DefineConstants>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Limgrave.OfflineChecks</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(QualityCheck)'=='true'"><Compile Include="Checks/*.cs"/></ItemGroup>
+</Project>
